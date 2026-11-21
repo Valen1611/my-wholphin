@@ -829,6 +829,7 @@
     <string name="select_all">Select all</string>
     <string name="separate_types">Separate types</string>
     <string name="prefer_logos">Prefer showing logos for titles</string>
+    <string name="logging_in_as">Logging in as %1$s…</string>
     <string name="show_server_splashscreen">Show server splash screen</string>
     <string name="show_server_splashscreen_summary">Use the server\'s branding splash screen as the background when selecting a user</string>
     <string name="updated_toast">Wholphin updated to %s</string>

@@ -93,29 +93,52 @@ fun SwitchUserContent(
         showAddUser = false
     }
 
+    // The user currently being logged in, used to show a loading indicator
+    var loggingInUser by remember { mutableStateOf<JellyfinUser?>(null) }
+
     /**
-     * Try logging in with an empty password, falling back to the login dialog if that fails
+     * Run [block] while showing the loading indicator for [user]. Ignored if a login is already in progress.
      */
-    fun loginWithoutPassword(
+    fun withLoggingIn(
         user: JellyfinUser,
-        errorMessage: String? = null,
+        block: suspend () -> Unit,
     ) {
+        if (loggingInUser != null) return
+        loggingInUser = user
         scope.launch {
-            if (!viewModel.tryLoginWithoutPassword(user).await()) {
-                errorMessage?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
-                showAddUserDialog(user)
+            try {
+                block()
+            } finally {
+                loggingInUser = null
             }
         }
     }
 
-    fun trySwitchUser(user: JellyfinUser) {
-        val result = viewModel.trySwitchUser(user)
-        scope.launch {
-            when (val r = result.await()) {
+    /**
+     * Try logging in with an empty password, falling back to the login dialog if that fails
+     */
+    suspend fun loginWithoutPasswordOrAsk(
+        user: JellyfinUser,
+        errorMessage: String? = null,
+    ) {
+        if (!viewModel.tryLoginWithoutPassword(user).await()) {
+            errorMessage?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+            showAddUserDialog(user)
+        }
+    }
+
+    fun loginWithoutPassword(user: JellyfinUser) =
+        withLoggingIn(user) {
+            loginWithoutPasswordOrAsk(user)
+        }
+
+    fun trySwitchUser(user: JellyfinUser) =
+        withLoggingIn(user) {
+            when (val r = viewModel.trySwitchUser(user).await()) {
                 is SwitchUserResult.Error -> {
                     if (r.showLogin) {
                         // eg the saved session expired, so try to log in again without a password
-                        loginWithoutPassword(user, r.errorMessage)
+                        loginWithoutPasswordOrAsk(user, r.errorMessage)
                     } else {
                         Toast.makeText(context, r.errorMessage, Toast.LENGTH_LONG).show()
                     }
@@ -126,7 +149,6 @@ fun SwitchUserContent(
                 }
             }
         }
-    }
 
     LaunchedEffect(state.switchUserState) {
         if (!showAddUser) {
@@ -154,92 +176,105 @@ fun SwitchUserContent(
         }
 
         LoadingState.Success -> {
-            Box(
-                modifier = modifier.dimAndBlur(showAddUser || switchUserWithPin != null),
-            ) {
-                state.splashscreenUrl?.let { url ->
-                    AsyncImage(
-                        model =
-                            ImageRequest
-                                .Builder(context)
-                                .data(url)
-                                .crossfade(true)
-                                .build(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    // Dark scrim so the text & user cards remain legible
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .background(Color.Black.copy(alpha = SPLASHSCREEN_SCRIM_ALPHA)),
-                    )
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
+            Box(modifier = modifier) {
+                Box(
                     modifier =
                         Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.Center)
-                            .padding(16.dp),
+                            .fillMaxSize()
+                            .dimAndBlur(
+                                showAddUser || switchUserWithPin != null || loggingInUser != null,
+                            ),
                 ) {
+                    state.splashscreenUrl?.let { url ->
+                        AsyncImage(
+                            model =
+                                ImageRequest
+                                    .Builder(context)
+                                    .data(url)
+                                    .crossfade(true)
+                                    .build(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        // Dark scrim so the text & user cards remain legible
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(Color.Black.copy(alpha = SPLASHSCREEN_SCRIM_ALPHA)),
+                        )
+                    }
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.Center)
+                                .padding(16.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.select_user),
-                            style = MaterialTheme.typography.displaySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = server.name ?: server.url,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.select_user),
+                                style = MaterialTheme.typography.displaySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = server.name ?: server.url,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        UserList(
+                            users = state.users,
+                            currentUser = currentUser,
+                            loginDisclaimer = state.loginDisclaimer,
+                            onSwitchUser = { user ->
+                                if (user.requireLogin) {
+                                    // Profile protection set in the app, always ask for credentials
+                                    showAddUserDialog(user)
+                                } else if (user.accessToken == null) {
+                                    loginWithoutPassword(user)
+                                } else if (user.hasPin) {
+                                    switchUserWithPin = user
+                                } else {
+                                    trySwitchUser(user)
+                                }
+                            },
+                            onAddUser = {
+                                showAddUserDialog(null)
+                            },
+                            onRemoveUser = { user ->
+                                viewModel.removeUser(user)
+                            },
+                            onSwitchServer = {
+                                viewModel.setupNavigationManager.navigateTo(
+                                    SetupDestination.ServerList,
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    UserList(
-                        users = state.users,
-                        currentUser = currentUser,
-                        loginDisclaimer = state.loginDisclaimer,
-                        onSwitchUser = { user ->
-                            if (user.requireLogin) {
-                                // Profile protection set in the app, always ask for credentials
-                                showAddUserDialog(user)
-                            } else if (user.accessToken == null) {
-                                loginWithoutPassword(user)
-                            } else if (user.hasPin) {
-                                switchUserWithPin = user
-                            } else {
-                                trySwitchUser(user)
-                            }
-                        },
-                        onAddUser = {
-                            showAddUserDialog(null)
-                        },
-                        onRemoveUser = { user ->
-                            viewModel.removeUser(user)
-                        },
-                        onSwitchServer = {
-                            viewModel.setupNavigationManager.navigateTo(
-                                SetupDestination.ServerList,
+                    val resources = LocalResources.current
+                    val message =
+                        remember(resources, state.serverVersionSupported) {
+                            resources.serverSupportedMessage(
+                                state.serverVersionSupported,
+                                state.serverVersion,
                             )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
+                        }
+                    SwitchErrorMessage(message)
+                }
+                loggingInUser?.let { user ->
+                    LoggingInIndicator(
+                        name = user.name ?: user.id.toString(),
+                        modifier = Modifier.align(Alignment.Center),
                     )
                 }
-                val resources = LocalResources.current
-                val message =
-                    remember(resources, state.serverVersionSupported) {
-                        resources.serverSupportedMessage(
-                            state.serverVersionSupported,
-                            state.serverVersion,
-                        )
-                    }
-                SwitchErrorMessage(message)
             }
         }
     }
@@ -442,6 +477,25 @@ fun SwitchUserContent(
 }
 
 private const val SPLASHSCREEN_SCRIM_ALPHA = .65f
+
+@Composable
+private fun LoggingInIndicator(
+    name: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier,
+    ) {
+        CircularProgress(Modifier.size(40.dp))
+        Text(
+            text = stringResource(R.string.logging_in_as, name),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
 
 @Composable
 private fun UserStateError(
