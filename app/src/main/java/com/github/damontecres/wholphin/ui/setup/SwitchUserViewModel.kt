@@ -1,6 +1,7 @@
 package com.github.damontecres.wholphin.ui.setup
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.damontecres.wholphin.R
@@ -9,6 +10,7 @@ import com.github.damontecres.wholphin.data.JellyfinServerDao
 import com.github.damontecres.wholphin.data.ServerRepository
 import com.github.damontecres.wholphin.data.model.JellyfinServer
 import com.github.damontecres.wholphin.data.model.JellyfinUser
+import com.github.damontecres.wholphin.preferences.AppPreferences
 import com.github.damontecres.wholphin.services.ImageUrlService
 import com.github.damontecres.wholphin.services.NavigationManager
 import com.github.damontecres.wholphin.services.SetupDestination
@@ -29,6 +31,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.Jellyfin
@@ -36,6 +39,7 @@ import org.jellyfin.sdk.api.client.HttpClientOptions
 import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.extensions.authenticateUserByName
 import org.jellyfin.sdk.api.client.extensions.authenticationApi
+import org.jellyfin.sdk.api.client.extensions.brandingApi
 import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.api.client.extensions.systemApi
 import org.jellyfin.sdk.api.client.extensions.userApi
@@ -56,6 +60,7 @@ class SwitchUserViewModel
         val navigationManager: NavigationManager,
         val setupNavigationManager: SetupNavigationManager,
         val imageUrlService: ImageUrlService,
+        private val appPreferences: DataStore<AppPreferences>,
         @Assisted val server: JellyfinServer,
     ) : ViewModel() {
         @AssistedFactory
@@ -82,7 +87,7 @@ class SwitchUserViewModel
             }
             quickConnectJob?.cancel()
             viewModelScope.launchIO {
-                _state.update { SwitchUserState() }
+                _state.update { SwitchUserState(splashscreenUrl = it.splashscreenUrl) }
                 try {
                     val serverUsers = getUsers()
                     val (serverVersion, supported) = checkServerVersion()
@@ -104,6 +109,8 @@ class SwitchUserViewModel
                 }
             }
 
+            loadSplashscreen()
+
             viewModelScope.launchIO {
                 try {
                     val quickConnect by
@@ -124,6 +131,41 @@ class SwitchUserViewModel
                 } catch (ex: Exception) {
                     Timber.w(ex, "Error checking quick connect for server ${server.url}")
                     _state.update { it.copy(quickConnectEnabled = false) }
+                }
+            }
+        }
+
+        /**
+         * If enabled in app settings and the server has its splash screen enabled, set the URL for it.
+         * Both endpoints used are public and do not require authentication.
+         */
+        private fun loadSplashscreen() {
+            viewModelScope.launchIO {
+                try {
+                    val enabled =
+                        appPreferences.data
+                            .first()
+                            .interfacePreferences.showServerSplashscreen
+                    if (!enabled) return@launchIO
+                    val api =
+                        jellyfin.createApi(
+                            server.url,
+                            httpClientOptions =
+                                HttpClientOptions(
+                                    requestTimeout = 6.seconds,
+                                    connectTimeout = 6.seconds,
+                                    socketTimeout = 6.seconds,
+                                ),
+                        )
+                    val branding by api.brandingApi.getBrandingOptions()
+                    if (branding.splashscreenEnabled) {
+                        val url = api.imageApi.getSplashscreenUrl()
+                        _state.update { it.copy(splashscreenUrl = url) }
+                    }
+                } catch (_: CancellationException) {
+                    // no-op
+                } catch (ex: Exception) {
+                    Timber.w(ex, "Error checking splash screen for server ${server.url}")
                 }
             }
         }
@@ -345,6 +387,8 @@ data class SwitchUserState(
     val loginAttempts: Int = 0,
     val serverVersion: ServerVersion? = null,
     val serverVersionSupported: ServerVersionSupported = ServerVersionSupported.UNKNOWN,
+    // URL of the server's branding splash screen, if enabled
+    val splashscreenUrl: String? = null,
 )
 
 /**

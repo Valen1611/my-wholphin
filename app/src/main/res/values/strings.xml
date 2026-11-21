@@ -829,6 +829,8 @@
     <string name="select_all">Select all</string>
     <string name="separate_types">Separate types</string>
     <string name="prefer_logos">Prefer showing logos for titles</string>
+    <string name="show_server_splashscreen">Show server splash screen</string>
+    <string name="show_server_splashscreen_summary">Use the server\'s branding splash screen as the background when selecting a user</string>
     <string name="updated_toast">Wholphin updated to %s</string>
     <string name="remove_continue_watching">Remove from continue watching</string>
     <string name="remove_next_up">Remove series from next up</string>

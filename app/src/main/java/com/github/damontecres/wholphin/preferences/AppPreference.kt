@@ -579,6 +579,17 @@ sealed interface AppPreference<Pref, T> {
                 summaryOff = R.string.disabled,
             )
 
+        val ShowServerSplashscreen =
+            AppSwitchPreference<AppPreferences>(
+                title = R.string.show_server_splashscreen,
+                defaultValue = true,
+                getter = { it.interfacePreferences.showServerSplashscreen },
+                setter = { prefs, value ->
+                    prefs.updateInterfacePreferences { showServerSplashscreen = value }
+                },
+                summary = R.string.show_server_splashscreen_summary,
+            )
+
         val DisplayTogglesPref =
             AppMultiChoicePreference<AppPreferences, DisplayToggle>(
                 title = R.string.display_toggles_title,
@@ -1309,6 +1320,7 @@ val advancedPreferences =
                         AppPreference.ShowClock,
                         AppPreference.BackdropStylePref,
                         AppPreference.ShowLogos,
+                        AppPreference.ShowServerSplashscreen,
                         AppPreference.ManageMedia,
                         AppPreference.DisplayTogglesPref,
                         // Temporarily disabled, see https://github.com/damontecres/Wholphin/pull/127#issuecomment-3478058418

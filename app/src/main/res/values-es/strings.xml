@@ -54,6 +54,8 @@
     <string name="searching">Buscando…</string>
     <string name="select_server">Seleccionar servidor</string>
     <string name="select_user">Seleccionar Usuario</string>
+    <string name="show_server_splashscreen">Mostrar pantalla de bienvenida del servidor</string>
+    <string name="show_server_splashscreen_summary">Usar la pantalla de bienvenida del servidor como fondo al seleccionar un usuario</string>
     <string name="sort_by_name">Nombre</string>
     <string name="sort_by_random">Selección aleatoria</string>
     <string name="studios">Estudios</string>

@@ -491,6 +491,14 @@ class AppUpgradeHandler
                 }
             }
 
+            if (previous.isEqualOrBefore(Version.fromString("1.1.2"))) {
+                appPreferences.updateData {
+                    it.updateInterfacePreferences {
+                        showServerSplashscreen = AppPreference.ShowServerSplashscreen.defaultValue
+                    }
+                }
+            }
+
             if (previous.isLessThan(Version.fromString("1.0.10-0-g0"))) {
                 val count = seriesTrackChoiceDao.count()
                 if (count == 0) {
