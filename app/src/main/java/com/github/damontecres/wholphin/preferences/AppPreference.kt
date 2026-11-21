@@ -590,6 +590,18 @@ sealed interface AppPreference<Pref, T> {
                 summary = R.string.show_server_splashscreen_summary,
             )
 
+        // Fork: dynamic home, see FORK_NOTES.md
+        val DynamicHome =
+            AppSwitchPreference<AppPreferences>(
+                title = R.string.rec_dynamic_home,
+                defaultValue = true,
+                getter = { !it.homePagePreferences.disableDynamicHome },
+                setter = { prefs, value ->
+                    prefs.updateHomePagePreferences { disableDynamicHome = !value }
+                },
+                summary = R.string.rec_dynamic_home_summary,
+            )
+
         val DisplayTogglesPref =
             AppMultiChoicePreference<AppPreferences, DisplayToggle>(
                 title = R.string.display_toggles_title,
@@ -1321,6 +1333,7 @@ val advancedPreferences =
                         AppPreference.BackdropStylePref,
                         AppPreference.ShowLogos,
                         AppPreference.ShowServerSplashscreen,
+                        AppPreference.DynamicHome,
                         AppPreference.ManageMedia,
                         AppPreference.DisplayTogglesPref,
                         // Temporarily disabled, see https://github.com/damontecres/Wholphin/pull/127#issuecomment-3478058418

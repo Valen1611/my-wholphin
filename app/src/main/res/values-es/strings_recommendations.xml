@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the fork's recommendations / dynamic home feature. See FORK_NOTES.md -->
+<resources>
+    <string name="rec_dynamic_home">Inicio dinámico</string>
+    <string name="rec_dynamic_home_summary">Mostrar filas temáticas separadas por películas y series en lugar de las filas configuradas</string>
+    <string name="rec_recently_added_movies">Películas añadidas recientemente</string>
+    <string name="rec_recently_added_series">Series actualizadas recientemente</string>
+</resources>

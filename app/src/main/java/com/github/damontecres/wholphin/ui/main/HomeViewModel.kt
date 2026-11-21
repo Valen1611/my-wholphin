@@ -8,6 +8,7 @@ import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.data.model.HomeRowConfig
 import com.github.damontecres.wholphin.data.model.ServerUserConfig
 import com.github.damontecres.wholphin.preferences.AppPreferences
+import com.github.damontecres.wholphin.recommendations.home.HomeRowsProvider
 import com.github.damontecres.wholphin.services.BackdropService
 import com.github.damontecres.wholphin.services.DatePlayedService
 import com.github.damontecres.wholphin.services.FavoriteWatchManager
@@ -70,6 +71,7 @@ class HomeViewModel
         private val userPreferencesService: UserPreferencesService,
         private val mediaManagementService: MediaManagementService,
         private val latestNextUpService: LatestNextUpService,
+        private val homeRowsProvider: HomeRowsProvider,
     ) : ViewModel() {
         private val _state = MutableStateFlow(HomeState.EMPTY)
         val state: StateFlow<HomeState> = _state
@@ -142,11 +144,13 @@ class HomeViewModel
 
         suspend fun loadHomeRows(
             userDto: ServerUserConfig,
-            settings: HomePageResolvedSettings,
+            configuredSettings: HomePageResolvedSettings,
         ) {
             Timber.i("Starting loadHomeRows")
             try {
                 val preferences = userPreferencesService.getCurrent()
+                // Fork: replace the configured rows with the dynamic home if enabled, see FORK_NOTES.md
+                val settings = homeRowsProvider.resolve(configuredSettings, preferences.appPreferences)
                 val prefs = preferences.appPreferences.homePagePreferences
 
                 val libraries =
