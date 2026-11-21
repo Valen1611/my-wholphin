@@ -70,6 +70,36 @@ object RowSelector {
     }
 
     /**
+     * A single list of recommended unwatched items of one [kind], eg for a TV home screen channel:
+     * the candidates' items interleaved, best scoring candidates first.
+     */
+    fun forYou(
+        ctx: RowContext,
+        kind: BaseItemKind,
+        limit: Int,
+    ): List<LibraryItem> {
+        val rows =
+            if (ctx.profile.hasHistory) {
+                ALL_TEMPLATES
+                    .flatMap { it.candidates(ctx) }
+                    .filter { it.kind == kind && !it.countWatched && it.count > 0 }
+                    .sortedBy { it.id }
+                    .sortedByDescending { score(it, ctx.seed) }
+                    .map { order(it, ctx) }
+            } else {
+                fallback(ctx).map { it.items }.filter { row -> row.firstOrNull()?.type == kind }
+            }.map { row -> row.filterNot { it.played } }
+
+        val result = LinkedHashSet<LibraryItem>()
+        var index = 0
+        while (result.size < limit && rows.any { index < it.size }) {
+            rows.forEach { row -> row.getOrNull(index)?.let { if (result.size < limit) result.add(it) } }
+            index++
+        }
+        return result.toList()
+    }
+
+    /**
      * Rows for profiles without history: the genres with the most content & highly rated items
      */
     fun fallback(ctx: RowContext): List<CachedRow> {

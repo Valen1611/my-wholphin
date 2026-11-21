@@ -24,6 +24,7 @@ import com.github.damontecres.wholphin.data.ServerRepository
 import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.preferences.AppPreference
 import com.github.damontecres.wholphin.preferences.AppPreferences
+import com.github.damontecres.wholphin.recommendations.channels.ForYouChannels
 import com.github.damontecres.wholphin.services.ImageUrlService
 import com.github.damontecres.wholphin.services.IntentService
 import com.github.damontecres.wholphin.services.LatestNextUpService
@@ -61,6 +62,7 @@ class TvProviderWorker
         private val api: ApiClient,
         private val latestNextUpService: LatestNextUpService,
         private val imageUrlService: ImageUrlService,
+        private val forYouChannels: ForYouChannels,
     ) : CoroutineWorker(context, workerParams) {
         override suspend fun doWork(): Result {
             Timber.d("Start")
@@ -134,6 +136,16 @@ class TvProviderWorker
                 Timber.v("Added %s", addedCount)
 
                 addOtherChannels()
+
+                // Fork: recommendation channels, after addOtherChannels which deletes all preview programs.
+                // See FORK_NOTES.md
+                try {
+                    forYouChannels.update(userId)
+                } catch (ex: kotlinx.coroutines.CancellationException) {
+                    throw ex
+                } catch (ex: Exception) {
+                    Timber.w(ex, "Error updating recommendation channels")
+                }
 
                 Timber.d("Completed successfully")
             } catch (_: ApiClientException) {

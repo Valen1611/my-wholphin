@@ -40,6 +40,11 @@ object RecommendationTuning {
     /** Number of fixed genre rows for series (Phase 2) */
     const val GENRE_ROWS_SERIES = 2
 
+    // ---- TV channels ----
+
+    /** Items per "recommended" home screen channel */
+    const val CHANNEL_ITEMS = 20
+
     // ---- UserProfileBuilder ----
 
     /** The profile is recomputed at most this often, unless the user finished something */

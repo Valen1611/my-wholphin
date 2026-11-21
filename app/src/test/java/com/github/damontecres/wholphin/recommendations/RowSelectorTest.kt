@@ -216,4 +216,17 @@ class RowSelectorTest {
         assertTrue(rows.isNotEmpty())
         rows.forEach { row -> assertEquals(1, row.items.map { it.type }.toSet().size) }
     }
+
+    @Test
+    fun `for you list is one kind, unwatched, distinct and limited`() {
+        val mixed = library.mapIndexed { i, it -> if (i % 4 == 0) it.copy(played = true) else it }
+        listOf(BaseItemKind.MOVIE, BaseItemKind.SERIES).forEach { kind ->
+            val forYou =
+                RowSelector.forYou(RowContext(context, mixed, dramaFan, dailySeed(userA), now), kind, 15)
+            assertTrue(forYou.isNotEmpty())
+            assertTrue(forYou.size <= 15)
+            assertTrue(forYou.all { it.type == kind && !it.played })
+            assertEquals(forYou.size, forYou.distinctBy { it.id }.size)
+        }
+    }
 }

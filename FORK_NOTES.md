@@ -36,6 +36,7 @@ file touched is listed below with the reason.
 | `ui/main/HomeViewModel.kt` | Hooks: `loadHomeRows` asks `HomeRowsProvider` for the rows (dynamic home rows, or the configured rows unchanged when disabled), and asks `HomeRowsProvider.cachedRow` for a row's items before fetching it from the server, so cache-backed rows make no requests |
 | `proto/WholphinDataStore.proto` | `HomePagePreferences.disable_dynamic_home`, inverted so the feature is on by default without a migration |
 | `preferences/AppPreference.kt` | `DynamicHome` setting, listed in Advanced → Interface |
+| `services/tvprovider/TvProviderWorker.kt` | Hook: update the recommendation channels right after `addOtherChannels()`, which deletes all of the app's preview programs on every run |
 
 ## Dynamic home design
 
@@ -85,12 +86,21 @@ file touched is listed below with the reason.
 - Profiles without history get the fixed genre rows + highly rated rows.
 - Covered by `app/src/test/.../recommendations/RowSelectorTest.kt`.
 
+### TV channels (`recommendations/channels`)
+
+- Two Android TV home screen channels, "Recommended movies" and "Recommended series" (one type each),
+  updated by upstream's hourly `TvProviderWorker`.
+- Items: unwatched items of the best scoring candidates interleaved (`RowSelector.forYou`), from the
+  cache & stored profile, so no extra requests.
+- Only the fork's channels' programs are replaced; the channels are removed when the dynamic home is
+  turned off.
+
 ### Phases
 
 1. **Done** – pinned rows: Continue watching + Next up, Recently added movies, Recently updated series
 2. **Done** – LibraryCache + fixed genre rows (top genres by unwatched count, per type)
 3. **Done** – UserProfileBuilder + per-profile dynamic row selection, diversity & exploration
-4. (optional) "For you" TV channels
+4. **Done** – "Recommended movies/series" TV channels
 
 ## Building
 

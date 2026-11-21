@@ -22,4 +22,6 @@
     <string name="rec_rediscover_series">Rediscover these series</string>
     <string name="rec_explore_movies">Something different: %1$s movies</string>
     <string name="rec_explore_series">Something different: %1$s series</string>
+    <string name="rec_channel_movies">Recommended movies</string>
+    <string name="rec_channel_series">Recommended series</string>
 </resources>

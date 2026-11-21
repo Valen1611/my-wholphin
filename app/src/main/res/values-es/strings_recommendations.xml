@@ -22,4 +22,6 @@
     <string name="rec_rediscover_series">Series para volver a ver</string>
     <string name="rec_explore_movies">Algo distinto: películas de %1$s</string>
     <string name="rec_explore_series">Algo distinto: series de %1$s</string>
+    <string name="rec_channel_movies">Películas recomendadas</string>
+    <string name="rec_channel_series">Series recomendadas</string>
 </resources>
