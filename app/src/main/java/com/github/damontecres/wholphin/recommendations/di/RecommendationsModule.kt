@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.github.damontecres.wholphin.recommendations.cache.LibraryCacheDao
 import com.github.damontecres.wholphin.recommendations.cache.RecommendationsDatabase
+import com.github.damontecres.wholphin.recommendations.profile.ProfileDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,4 +28,8 @@ object RecommendationsModule {
     @Provides
     @Singleton
     fun libraryCacheDao(db: RecommendationsDatabase): LibraryCacheDao = db.libraryCacheDao()
+
+    @Provides
+    @Singleton
+    fun profileDao(db: RecommendationsDatabase): ProfileDao = db.profileDao()
 }

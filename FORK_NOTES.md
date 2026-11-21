@@ -60,11 +60,36 @@ file touched is listed below with the reason.
   every 2 min at most, and a daily IDs-only reconcile to drop deleted items.
 - The server treats zone-less dates as UTC; incremental queries overlap by 1 h for clock skew.
 
+### UserProfileBuilder (`recommendations/profile`)
+
+- Weights each watched/favorite item: recency decay (half-life 90 days), favorite bonus, play count
+  bonus; in-progress movies (≥ 20 %) count half. Watched episodes are aggregated into their series.
+- Dimensions: genre, decade, studio, tag, actor, director, each normalized so the top value is 1.
+- `People` is only fetched for watched items, and stored per item so it's fetched once.
+- Building also fetches the item IDs of the top actors/directors and `/Items/{id}/Similar` of the
+  most recently watched items, and stores them in the profile, so every dynamic row is served from
+  the cache and opening the home adds no requests.
+- Recomputed once a day, or when the most recently finished item changes (a `limit=1` check at most
+  every 2 min). Stored in the recommendations database.
+
+### Row selection (`recommendations/rows`)
+
+- Templates: genre, decade, studio, actor, director, because you watched, highly rated not watched,
+  something short, rediscover. Each candidate is a single type.
+- Score = affinity × f(unwatched count) × daily noise; candidates under 5 unwatched items are dropped.
+- Greedy MMR-style selection with a cap per template; repeating items of selected rows is penalized,
+  not forbidden (an actor's movies are often all in a genre row).
+- One exploration row: a genre with low affinity that still has unwatched items.
+- Within rows: unwatched first, then profile similarity & rating with some daily variation.
+- Seed: `hash(userId:date)`, so rows are stable for the day and the same on every TV.
+- Profiles without history get the fixed genre rows + highly rated rows.
+- Covered by `app/src/test/.../recommendations/RowSelectorTest.kt`.
+
 ### Phases
 
 1. **Done** – pinned rows: Continue watching + Next up, Recently added movies, Recently updated series
 2. **Done** – LibraryCache + fixed genre rows (top genres by unwatched count, per type)
-3. UserProfileBuilder + per-profile dynamic row selection
+3. **Done** – UserProfileBuilder + per-profile dynamic row selection, diversity & exploration
 4. (optional) "For you" TV channels
 
 ## Building

@@ -6,8 +6,11 @@ import com.github.damontecres.wholphin.data.model.HomeGetItemsFilter
 import com.github.damontecres.wholphin.data.model.HomeRowConfig
 import com.github.damontecres.wholphin.preferences.AppPreferences
 import com.github.damontecres.wholphin.recommendations.cache.LibraryCache
+import com.github.damontecres.wholphin.recommendations.profile.UserProfileBuilder
 import com.github.damontecres.wholphin.recommendations.rows.CachedRow
-import com.github.damontecres.wholphin.recommendations.rows.FixedGenreRows
+import com.github.damontecres.wholphin.recommendations.rows.RowContext
+import com.github.damontecres.wholphin.recommendations.rows.RowSelector
+import com.github.damontecres.wholphin.recommendations.rows.dailySeed
 import com.github.damontecres.wholphin.services.HomePageResolvedSettings
 import com.github.damontecres.wholphin.services.HomeRowConfigDisplay
 import com.github.damontecres.wholphin.ui.util.ResStringProvider
@@ -36,6 +39,7 @@ class HomeRowsProvider
     constructor(
         @param:ApplicationContext private val context: Context,
         private val libraryCache: LibraryCache,
+        private val profileBuilder: UserProfileBuilder,
     ) {
         /** Items of the cache-backed rows of the last [resolve], by their config */
         @Volatile
@@ -46,7 +50,9 @@ class HomeRowsProvider
         /**
          * Returns the dynamic home rows if enabled in [prefs], otherwise returns [configured] unchanged.
          *
-         * Syncs the [LibraryCache] as needed, which is a full load the first time.
+         * Syncs the [LibraryCache] and rebuilds the user's profile as needed, then selects the
+         * dynamic rows locally. The selection only depends on the user's data & the date, so it is
+         * stable for the day and the same on every device.
          */
         suspend fun resolve(
             configured: HomePageResolvedSettings,
@@ -59,11 +65,26 @@ class HomeRowsProvider
             val userId = configured.userId
             libraryCache.sync(userId)
             val items = libraryCache.getItems(userId)
-            val dynamicRows = FixedGenreRows.build(context, items)
+            val profile = profileBuilder.getProfile(userId, items)
+            val ctx =
+                RowContext(
+                    context = context,
+                    items = items,
+                    profile = profile,
+                    seed = dailySeed(userId),
+                    nowMs = System.currentTimeMillis(),
+                )
+            val dynamicRows =
+                if (profile.hasHistory) RowSelector.select(ctx) else RowSelector.fallback(ctx)
             cachedRows = dynamicRows.associateBy { it.display.config }
 
             val rows = pinnedRows() + dynamicRows.map { it.display }
-            Timber.d("Using dynamic home with %s rows (%s cached items)", rows.size, items.size)
+            Timber.d(
+                "Using dynamic home with %s rows (%s cached items, history=%s)",
+                rows.size,
+                items.size,
+                profile.hasHistory,
+            )
             return configured.copy(
                 rows = rows.mapIndexed { index, row -> row.copy(id = index) },
             )

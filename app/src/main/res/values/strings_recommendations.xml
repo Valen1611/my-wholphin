@@ -7,4 +7,19 @@
     <string name="rec_recently_added_series">Recently updated series</string>
     <string name="rec_genre_movies">%1$s movies</string>
     <string name="rec_genre_series">%1$s series</string>
+    <string name="rec_decade_movies">Movies from the %1$ss</string>
+    <string name="rec_studio_movies">Movies from %1$s</string>
+    <string name="rec_studio_series">Series from %1$s</string>
+    <string name="rec_starring_movies">Movies starring %1$s</string>
+    <string name="rec_starring_series">Series starring %1$s</string>
+    <string name="rec_directed_movies">Movies directed by %1$s</string>
+    <string name="rec_directed_series">Series directed by %1$s</string>
+    <string name="rec_because_you_watched">Because you watched %1$s</string>
+    <string name="rec_highly_rated_movies">Highly rated movies you haven\'t seen</string>
+    <string name="rec_highly_rated_series">Highly rated series you haven\'t seen</string>
+    <string name="rec_something_short">Something short</string>
+    <string name="rec_rediscover_movies">Rediscover these movies</string>
+    <string name="rec_rediscover_series">Rediscover these series</string>
+    <string name="rec_explore_movies">Something different: %1$s movies</string>
+    <string name="rec_explore_series">Something different: %1$s series</string>
 </resources>
