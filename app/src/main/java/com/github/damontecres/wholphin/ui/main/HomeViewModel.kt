@@ -192,15 +192,17 @@ class HomeViewModel
                                 semaphore.withPermit {
                                     Timber.v("Fetching row: %s", row)
                                     try {
-                                        homeDataService.fetchDataForRow(
-                                            row = row.config,
-                                            scope = viewModelScope,
-                                            prefs = prefs,
-                                            userDto = userDto,
-                                            libraries = libraries,
-                                            limit = prefs.maxItemsPerRow,
-                                            isRefresh = refresh,
-                                        )
+                                        // Fork: rows of the dynamic home served from the local cache, see FORK_NOTES.md
+                                        homeRowsProvider.cachedRow(row.config, prefs.maxItemsPerRow)
+                                            ?: homeDataService.fetchDataForRow(
+                                                row = row.config,
+                                                scope = viewModelScope,
+                                                prefs = prefs,
+                                                userDto = userDto,
+                                                libraries = libraries,
+                                                limit = prefs.maxItemsPerRow,
+                                                isRefresh = refresh,
+                                            )
                                     } catch (ex: InvalidStatusException) {
                                         if (ex.status == 404) {
                                             Timber.w(ex, "404 on row %s", row)

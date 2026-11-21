@@ -33,7 +33,7 @@ file touched is listed below with the reason.
 
 | File | Why |
 |---|---|
-| `ui/main/HomeViewModel.kt` | Hook: `loadHomeRows` asks `HomeRowsProvider` for the rows, which returns the dynamic home rows or the configured rows unchanged when disabled |
+| `ui/main/HomeViewModel.kt` | Hooks: `loadHomeRows` asks `HomeRowsProvider` for the rows (dynamic home rows, or the configured rows unchanged when disabled), and asks `HomeRowsProvider.cachedRow` for a row's items before fetching it from the server, so cache-backed rows make no requests |
 | `proto/WholphinDataStore.proto` | `HomePagePreferences.disable_dynamic_home`, inverted so the feature is on by default without a migration |
 | `preferences/AppPreference.kt` | `DynamicHome` setting, listed in Advanced → Interface |
 
@@ -46,10 +46,24 @@ file touched is listed below with the reason.
 - When enabled, the rows configured in upstream's home settings are ignored but kept; turning the
   setting off restores them.
 
+- Cache-backed rows report an equivalent `GetItems` query as their config, used only by "view more".
+- Tunable parameters live in `recommendations/RecommendationTuning.kt`.
+
+### LibraryCache
+
+- Own Room database (`recommendations`), separate from upstream's `AppDatabase` so upstream schema
+  migrations never conflict. It only holds re-fetchable data, so schema changes are destructive.
+- One set of rows per user; all requests are made as that user so the server applies parental and
+  library restrictions.
+- First sync: full paged load of movies & series with lean fields (no `People`). Then:
+  metadata via `MinDateLastSaved` every 6 h, watched/favorite state via `MinDateLastSavedForUser`
+  every 2 min at most, and a daily IDs-only reconcile to drop deleted items.
+- The server treats zone-less dates as UTC; incremental queries overlap by 1 h for clock skew.
+
 ### Phases
 
 1. **Done** – pinned rows: Continue watching + Next up, Recently added movies, Recently updated series
-2. LibraryCache (own Room database, not `AppDatabase`) + fixed filter rows
+2. **Done** – LibraryCache + fixed genre rows (top genres by unwatched count, per type)
 3. UserProfileBuilder + per-profile dynamic row selection
 4. (optional) "For you" TV channels
 

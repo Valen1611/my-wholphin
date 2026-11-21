@@ -5,10 +5,14 @@ import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.HomeGetItemsFilter
 import com.github.damontecres.wholphin.data.model.HomeRowConfig
 import com.github.damontecres.wholphin.preferences.AppPreferences
+import com.github.damontecres.wholphin.recommendations.cache.LibraryCache
+import com.github.damontecres.wholphin.recommendations.rows.CachedRow
+import com.github.damontecres.wholphin.recommendations.rows.FixedGenreRows
 import com.github.damontecres.wholphin.services.HomePageResolvedSettings
 import com.github.damontecres.wholphin.services.HomeRowConfigDisplay
 import com.github.damontecres.wholphin.ui.util.ResStringProvider
 import com.github.damontecres.wholphin.ui.util.StringStringProvider
+import com.github.damontecres.wholphin.util.HomeRowLoadingState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ItemSortBy
@@ -24,28 +28,62 @@ import javax.inject.Singleton
  * "view more" handling keep working unchanged. Every row holds a single item type (movies or
  * series), except the pinned "Continue watching + Next up" row which intentionally stays mixed.
  *
- * Phase 1: only pinned rows. Later phases append cache-backed & per-profile rows.
+ * Rows built from the [LibraryCache] are served by [cachedRow] without requests.
  */
 @Singleton
 class HomeRowsProvider
     @Inject
     constructor(
         @param:ApplicationContext private val context: Context,
+        private val libraryCache: LibraryCache,
     ) {
+        /** Items of the cache-backed rows of the last [resolve], by their config */
+        @Volatile
+        private var cachedRows: Map<HomeRowConfig, CachedRow> = emptyMap()
+
         fun isEnabled(prefs: AppPreferences): Boolean = !prefs.homePagePreferences.disableDynamicHome
 
         /**
          * Returns the dynamic home rows if enabled in [prefs], otherwise returns [configured] unchanged.
+         *
+         * Syncs the [LibraryCache] as needed, which is a full load the first time.
          */
-        fun resolve(
+        suspend fun resolve(
             configured: HomePageResolvedSettings,
             prefs: AppPreferences,
         ): HomePageResolvedSettings {
-            if (!isEnabled(prefs)) return configured
-            val rows = pinnedRows()
-            Timber.d("Using dynamic home with %s rows", rows.size)
+            if (!isEnabled(prefs)) {
+                cachedRows = emptyMap()
+                return configured
+            }
+            val userId = configured.userId
+            libraryCache.sync(userId)
+            val items = libraryCache.getItems(userId)
+            val dynamicRows = FixedGenreRows.build(context, items)
+            cachedRows = dynamicRows.associateBy { it.display.config }
+
+            val rows = pinnedRows() + dynamicRows.map { it.display }
+            Timber.d("Using dynamic home with %s rows (%s cached items)", rows.size, items.size)
             return configured.copy(
                 rows = rows.mapIndexed { index, row -> row.copy(id = index) },
+            )
+        }
+
+        /**
+         * Returns the data for [config] if it is a cache-backed row, otherwise null so the caller
+         * fetches it from the server as usual.
+         */
+        fun cachedRow(
+            config: HomeRowConfig,
+            limit: Int,
+        ): HomeRowLoadingState? {
+            val row = cachedRows[config] ?: return null
+            return HomeRowLoadingState.Success(
+                title = row.display.title,
+                items = row.items.take(limit).map { it.toBaseItem() },
+                viewOptions = config.viewOptions,
+                rowType = config,
+                showViewMore = row.items.size > limit,
             )
         }
 

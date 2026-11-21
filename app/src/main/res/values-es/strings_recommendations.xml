@@ -5,4 +5,6 @@
     <string name="rec_dynamic_home_summary">Mostrar filas temáticas separadas por películas y series en lugar de las filas configuradas</string>
     <string name="rec_recently_added_movies">Películas añadidas recientemente</string>
     <string name="rec_recently_added_series">Series actualizadas recientemente</string>
+    <string name="rec_genre_movies">Películas de %1$s</string>
+    <string name="rec_genre_series">Series de %1$s</string>
 </resources>
