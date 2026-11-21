@@ -87,7 +87,12 @@ class SwitchUserViewModel
             }
             quickConnectJob?.cancel()
             viewModelScope.launchIO {
-                _state.update { SwitchUserState(splashscreenUrl = it.splashscreenUrl) }
+                _state.update {
+                    SwitchUserState(
+                        splashscreenUrl = it.splashscreenUrl,
+                        loginDisclaimer = it.loginDisclaimer,
+                    )
+                }
                 try {
                     val serverUsers = getUsers()
                     val (serverVersion, supported) = checkServerVersion()
@@ -109,7 +114,7 @@ class SwitchUserViewModel
                 }
             }
 
-            loadSplashscreen()
+            loadBranding()
 
             viewModelScope.launchIO {
                 try {
@@ -136,17 +141,13 @@ class SwitchUserViewModel
         }
 
         /**
-         * If enabled in app settings and the server has its splash screen enabled, set the URL for it.
+         * Fetch the server's branding to get the login disclaimer and, if enabled in both the
+         * app settings and on the server, the splash screen URL.
          * Both endpoints used are public and do not require authentication.
          */
-        private fun loadSplashscreen() {
+        private fun loadBranding() {
             viewModelScope.launchIO {
                 try {
-                    val enabled =
-                        appPreferences.data
-                            .first()
-                            .interfacePreferences.showServerSplashscreen
-                    if (!enabled) return@launchIO
                     val api =
                         jellyfin.createApi(
                             server.url,
@@ -158,14 +159,26 @@ class SwitchUserViewModel
                                 ),
                         )
                     val branding by api.brandingApi.getBrandingOptions()
-                    if (branding.splashscreenEnabled) {
-                        val url = api.imageApi.getSplashscreenUrl()
-                        _state.update { it.copy(splashscreenUrl = url) }
+                    val showSplashscreen =
+                        appPreferences.data
+                            .first()
+                            .interfacePreferences.showServerSplashscreen
+                    val splashscreenUrl =
+                        if (showSplashscreen && branding.splashscreenEnabled) {
+                            api.imageApi.getSplashscreenUrl()
+                        } else {
+                            null
+                        }
+                    _state.update {
+                        it.copy(
+                            splashscreenUrl = splashscreenUrl,
+                            loginDisclaimer = branding.loginDisclaimer?.takeIf { it.isNotBlank() },
+                        )
                     }
                 } catch (_: CancellationException) {
                     // no-op
                 } catch (ex: Exception) {
-                    Timber.w(ex, "Error checking splash screen for server ${server.url}")
+                    Timber.w(ex, "Error fetching branding for server ${server.url}")
                 }
             }
         }
@@ -389,6 +402,8 @@ data class SwitchUserState(
     val serverVersionSupported: ServerVersionSupported = ServerVersionSupported.UNKNOWN,
     // URL of the server's branding splash screen, if enabled
     val splashscreenUrl: String? = null,
+    // The server's branding login disclaimer, if set
+    val loginDisclaimer: String? = null,
 )
 
 /**

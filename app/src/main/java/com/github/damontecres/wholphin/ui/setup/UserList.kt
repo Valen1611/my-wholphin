@@ -64,6 +64,7 @@ import java.util.UUID
 
 /**
  * Display a list of users plus option to add a new one or switch servers
+ * If the server has a login disclaimer, it is shown between the users and the switch servers button
  * Redesigned to match streaming service style with horizontal scrollable user icons
  */
 @Composable
@@ -75,6 +76,7 @@ fun UserList(
     onRemoveUser: (JellyfinUser) -> Unit,
     onSwitchServer: () -> Unit,
     modifier: Modifier = Modifier,
+    loginDisclaimer: String? = null,
 ) {
     var showDeleteDialog by remember { mutableStateOf<JellyfinUserAndImage?>(null) }
 
@@ -120,7 +122,23 @@ fun UserList(
             }
         }
 
-        // Switch servers button below user list - centered
+        // Server's login disclaimer below user list
+        if (loginDisclaimer.isNotNullOrBlank()) {
+            Text(
+                text = loginDisclaimer,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+                modifier =
+                    Modifier
+                        .fillMaxWidth(.6f)
+                        .padding(horizontal = 16.dp),
+            )
+        }
+
+        // Switch servers button below user list (and disclaimer) - centered
         Row(
             horizontalArrangement = Arrangement.Center,
             modifier =

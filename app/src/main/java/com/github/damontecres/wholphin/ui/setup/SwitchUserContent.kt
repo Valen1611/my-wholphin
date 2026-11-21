@@ -187,6 +187,7 @@ fun SwitchUserContent(
                     UserList(
                         users = state.users,
                         currentUser = currentUser,
+                        loginDisclaimer = state.loginDisclaimer,
                         onSwitchUser = { user ->
                             if (user.accessToken == null || user.requireLogin) {
                                 showAddUserDialog(user)
