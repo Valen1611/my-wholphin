@@ -87,6 +87,19 @@ object RecommendationTuning {
     const val SIMILAR_SEEDS = 3
     const val SIMILAR_LIMIT = 30
 
+    /**
+     * "Because you watched": the server's /Similar has no minimum (sharing a single genre is enough),
+     * so its results are re-scored locally with these points and filtered by [SIMILAR_MIN_SCORE]
+     */
+    const val SIMILAR_POINTS_GENRE = 1
+    const val SIMILAR_POINTS_TAG = 1
+    const val SIMILAR_MAX_TAG_POINTS = 2
+    const val SIMILAR_POINTS_STUDIO = 2
+    const val SIMILAR_POINTS_ACTOR = 3
+    const val SIMILAR_POINTS_DIRECTOR = 5
+    const val SIMILAR_POINTS_DECADE = 1
+    const val SIMILAR_MIN_SCORE = 4
+
     /** Max items fetched per person */
     const val PERSON_ITEMS_LIMIT = 100
 

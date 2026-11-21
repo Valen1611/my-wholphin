@@ -70,6 +70,11 @@ file touched is listed below with the reason.
 - Building also fetches the item IDs of the top actors/directors and `/Items/{id}/Similar` of the
   most recently watched items, and stores them in the profile, so every dynamic row is served from
   the cache and opening the home adds no requests.
+- `/Similar` has no minimum (sharing a single genre is enough, so small libraries get nearly
+  everything), so its results are re-scored locally: points for shared genres, tags, studios,
+  actors, directors and decade, filtered by `SIMILAR_MIN_SCORE`. This fetches `People` for the
+  similar items too (at most 30 per seed, stored per item).
+- `TasteProfile.CURRENT_VERSION`: bump it when the computation changes so stored profiles are rebuilt.
 - Recomputed once a day, or when the most recently finished item changes (a `limit=1` check at most
   every 2 min). Stored in the recommendations database.
 

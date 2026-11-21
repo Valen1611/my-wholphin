@@ -39,6 +39,7 @@ data class PersonItems(
 
 /**
  * A recently watched item used for "Because you watched", with the IDs of the server's similar items
+ * that passed the local similarity score, most similar first
  */
 @Serializable
 data class SimilarSeed(
@@ -59,6 +60,8 @@ data class TasteProfile(
     val seeds: List<SimilarSeed> = emptyList(),
     /** Number of watched/favorite movies & series the profile was built from */
     val itemCount: Int = 0,
+    /** Stored profiles with another version are rebuilt */
+    val version: Int = 0,
 ) {
     val hasHistory: Boolean get() = itemCount > 0
 
@@ -75,6 +78,9 @@ data class TasteProfile(
             .sortedByDescending { it.second.weight }
 
     companion object {
-        val EMPTY = TasteProfile()
+        /** Bump when the way profiles are computed changes, to rebuild stored ones */
+        const val CURRENT_VERSION = 2
+
+        val EMPTY = TasteProfile(version = CURRENT_VERSION)
     }
 }

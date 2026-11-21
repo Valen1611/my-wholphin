@@ -61,7 +61,10 @@ class UserProfileBuilder
                 val storedProfile = stored?.let { CacheJson.decodeFromString(TasteProfile.serializer(), it.json) }
                 try {
                     val now = System.currentTimeMillis()
-                    val fresh = stored != null && now - stored.computedAtMs < RecommendationTuning.PROFILE_MAX_AGE.inWholeMilliseconds
+                    val fresh =
+                        stored != null &&
+                            storedProfile?.version == TasteProfile.CURRENT_VERSION &&
+                            now - stored.computedAtMs < RecommendationTuning.PROFILE_MAX_AGE.inWholeMilliseconds
                     val markerCheckDue =
                         now - (lastMarkerCheckMs[userId] ?: 0L) >= RecommendationTuning.USER_DATA_SYNC_INTERVAL.inWholeMilliseconds
                     if (fresh && !markerCheckDue) return@withLock storedProfile!!
@@ -158,16 +161,17 @@ class UserProfileBuilder
                 }
 
             // ---- "Because you watched": the most recently watched items ----
+            val byId = items.associateBy { it.id }
             val seeds =
                 weighted
-                    .sortedByDescending { (item, w) -> item.lastPlayedMs ?: 0L }
+                    .sortedByDescending { (item, _) -> item.lastPlayedMs ?: 0L }
                     .take(RecommendationTuning.SIMILAR_SEEDS)
                     .map { (item, _) ->
                         SimilarSeed(
                             itemId = item.id.toString(),
                             name = item.name,
                             kind = item.type,
-                            similarIds = fetchSimilarIds(userId, item.id),
+                            similarIds = similarTo(userId, item, people[item.id].orEmpty(), byId),
                         )
                     }
 
@@ -176,7 +180,28 @@ class UserProfileBuilder
                 people = topPeople,
                 seeds = seeds,
                 itemCount = weighted.size,
+                version = TasteProfile.CURRENT_VERSION,
             )
+        }
+
+        /**
+         * The server's similar items re-scored locally (see [similarityScore]) since /Similar has no
+         * minimum, most similar first. Fetches the people of the similar items (stored per item).
+         */
+        private suspend fun similarTo(
+            userId: UUID,
+            seed: LibraryItem,
+            seedPeople: List<PersonRef>,
+            byId: Map<UUID, LibraryItem>,
+        ): List<String> {
+            val similar = fetchSimilarIds(userId, seed.id).mapNotNull { byId[UUID.fromString(it)] }
+            val similarPeople = getPeople(userId, similar.map { it.id })
+            return similar
+                .map { it to similarityScore(seed, seedPeople, it, similarPeople[it.id].orEmpty()) }
+                .filter { it.second >= RecommendationTuning.SIMILAR_MIN_SCORE }
+                .sortedByDescending { it.second }
+                .map { it.first.id.toString() }
+                .also { Timber.d("Similar to %s: %s of %s pass", seed.name, it.size, similar.size) }
         }
 
         private fun movieBaseWeight(
@@ -370,6 +395,36 @@ class UserProfileBuilder
                 if (lastPlayedMs == null || lastPlayedMs <= 0) return RecommendationTuning.UNKNOWN_DATE_RECENCY
                 val days = (now - lastPlayedMs).coerceAtLeast(0) / 86_400_000.0
                 return 0.5.pow(days / RecommendationTuning.RECENCY_HALF_LIFE_DAYS)
+            }
+
+            /**
+             * Points for what [other] shares with [seed]: genres, tags (capped), studios, actors,
+             * directors & decade. Weights are in [RecommendationTuning].
+             */
+            fun similarityScore(
+                seed: LibraryItem,
+                seedPeople: List<PersonRef>,
+                other: LibraryItem,
+                otherPeople: List<PersonRef>,
+            ): Int {
+                fun <T> shared(
+                    a: Collection<T>,
+                    b: Collection<T>,
+                ) = a.toSet().intersect(b.toSet()).size
+
+                fun peopleIds(
+                    people: List<PersonRef>,
+                    dimension: Dimension,
+                ) = people.filter { it.dimension == dimension }.map { it.id }
+
+                val t = RecommendationTuning
+                return t.SIMILAR_POINTS_GENRE * shared(seed.genres.map { it.id }, other.genres.map { it.id }) +
+                    (t.SIMILAR_POINTS_TAG * shared(seed.tags, other.tags)).coerceAtMost(t.SIMILAR_MAX_TAG_POINTS) +
+                    t.SIMILAR_POINTS_STUDIO * shared(seed.studios.map { it.id }, other.studios.map { it.id }) +
+                    t.SIMILAR_POINTS_ACTOR * shared(peopleIds(seedPeople, Dimension.ACTOR), peopleIds(otherPeople, Dimension.ACTOR)) +
+                    t.SIMILAR_POINTS_DIRECTOR *
+                    shared(peopleIds(seedPeople, Dimension.DIRECTOR), peopleIds(otherPeople, Dimension.DIRECTOR)) +
+                    if (seed.decade != null && seed.decade == other.decade) t.SIMILAR_POINTS_DECADE else 0
             }
 
             fun playCountFactor(playCount: Int): Double = 1 + RecommendationTuning.PLAY_COUNT_BONUS * ln(playCount.coerceAtLeast(1).toDouble())
