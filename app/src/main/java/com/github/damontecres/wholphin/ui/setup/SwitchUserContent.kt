@@ -93,14 +93,31 @@ fun SwitchUserContent(
         showAddUser = false
     }
 
+    /**
+     * Try logging in with an empty password, falling back to the login dialog if that fails
+     */
+    fun loginWithoutPassword(
+        user: JellyfinUser,
+        errorMessage: String? = null,
+    ) {
+        scope.launch {
+            if (!viewModel.tryLoginWithoutPassword(user).await()) {
+                errorMessage?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+                showAddUserDialog(user)
+            }
+        }
+    }
+
     fun trySwitchUser(user: JellyfinUser) {
         val result = viewModel.trySwitchUser(user)
         scope.launch {
             when (val r = result.await()) {
                 is SwitchUserResult.Error -> {
-                    Toast.makeText(context, r.errorMessage, Toast.LENGTH_LONG).show()
                     if (r.showLogin) {
-                        showAddUserDialog(user)
+                        // eg the saved session expired, so try to log in again without a password
+                        loginWithoutPassword(user, r.errorMessage)
+                    } else {
+                        Toast.makeText(context, r.errorMessage, Toast.LENGTH_LONG).show()
                     }
                 }
 
@@ -189,8 +206,11 @@ fun SwitchUserContent(
                         currentUser = currentUser,
                         loginDisclaimer = state.loginDisclaimer,
                         onSwitchUser = { user ->
-                            if (user.accessToken == null || user.requireLogin) {
+                            if (user.requireLogin) {
+                                // Profile protection set in the app, always ask for credentials
                                 showAddUserDialog(user)
+                            } else if (user.accessToken == null) {
+                                loginWithoutPassword(user)
                             } else if (user.hasPin) {
                                 switchUserWithPin = user
                             } else {

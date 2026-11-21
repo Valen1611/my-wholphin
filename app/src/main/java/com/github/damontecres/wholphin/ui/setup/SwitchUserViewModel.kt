@@ -219,6 +219,32 @@ class SwitchUserViewModel
                 }
             }
 
+        /**
+         * Try to log in the user with an empty password, for users without a password on the server.
+         * Navigates to the app on success.
+         *
+         * @return true if the login succeeded, false otherwise (eg the user has a password)
+         */
+        fun tryLoginWithoutPassword(user: JellyfinUser): Deferred<Boolean> =
+            viewModelScope.async(WholphinDispatchers.IO) {
+                val username = user.name ?: return@async false
+                try {
+                    val api = jellyfin.createApi(baseUrl = server.url)
+                    val authenticationResult by api.authenticationApi.authenticateUserByName(
+                        username = username,
+                        password = "",
+                    )
+                    val current = serverRepository.changeUser(server.url, authenticationResult, user)
+                    setupNavigationManager.navigateTo(SetupDestination.AppContent(current))
+                    true
+                } catch (ex: CancellationException) {
+                    throw ex
+                } catch (ex: Exception) {
+                    Timber.i(ex, "Login without password failed for user ${user.id}")
+                    false
+                }
+            }
+
         fun login(
             server: JellyfinServer,
             existingUser: JellyfinUser?,
