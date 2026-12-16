@@ -1,6 +1,7 @@
 # Fork notes
 
-Personal fork of [Wholphin](https://github.com/damontecres/Wholphin), based on upstream `v1.1.2`.
+Personal fork of [Wholphin](https://github.com/damontecres/Wholphin), based on upstream `v1.1.2`, with upstream `main` merged in
+(last merge: `9a63c016`, 2026-12-16).
 
 To keep merging upstream easy, fork-only code lives in its own packages/files, and changes to
 upstream files are limited to small, commented hooks (look for `// Fork:` comments). Every upstream
@@ -23,10 +24,10 @@ file touched is listed below with the reason.
 | `ui/setup/SwitchUserViewModel.kt` | Fetch server branding (splash screen URL, login disclaimer); `tryLoginWithoutPassword` |
 | `ui/setup/SwitchUserContent.kt` | Splash background + scrim; try empty password before showing the login dialog; loading indicator while logging in |
 | `ui/setup/UserList.kt` | Show the login disclaimer above the switch servers button |
-| `proto/WholphinDataStore.proto` | `InterfacePreferences.show_server_splashscreen` |
+| `proto/WholphinDataStore.proto` | `InterfacePreferences.show_server_splashscreen` (field 17: upstream took 16 for `card_interface_preferences`) |
 | `preferences/AppPreference.kt` | `ShowServerSplashscreen` setting, listed in Advanced → Interface |
 | `preferences/AppPreferencesSerializer.kt` | Default (`true`) of `show_server_splashscreen` for new installs |
-| `services/AppUpgradeHandler.kt` | Enable `show_server_splashscreen` when upgrading from ≤ 1.1.2 |
+| `services/AppUpgradeHandler.kt` | Enable `show_server_splashscreen` when upgrading from ≤ 1.1.2-17 (last fork build that stored it in field 16) |
 | `res/values/strings.xml`, `res/values-es/strings.xml` | Splash screen setting & "Logging in as…" strings |
 
 ### Dynamic home
@@ -36,6 +37,7 @@ file touched is listed below with the reason.
 | `ui/main/HomeViewModel.kt` | Hooks: `loadHomeRows` asks `HomeRowsProvider` for the rows (dynamic home rows, or the configured rows unchanged when disabled), and asks `HomeRowsProvider.cachedRow` for a row's items before fetching it from the server, so cache-backed rows make no requests |
 | `proto/WholphinDataStore.proto` | `HomePagePreferences.disable_dynamic_home`, inverted so the feature is on by default without a migration |
 | `preferences/AppPreference.kt` | `DynamicHome` setting, listed in Advanced → Interface |
+| `test/.../test/TestHomeRowJobs.kt` | Pass-through `HomeRowsProvider` mock for the extra `HomeViewModel` constructor parameter |
 | `services/tvprovider/TvProviderWorker.kt` | Hook: update the recommendation channels right after `addOtherChannels()`, which deletes all of the app's preview programs on every run |
 
 ## Dynamic home design

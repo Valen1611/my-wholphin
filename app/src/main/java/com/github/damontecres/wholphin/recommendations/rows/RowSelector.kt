@@ -225,7 +225,7 @@ object RowSelector {
                     title = StringStringProvider(title),
                     config =
                         HomeRowConfig.GetItems(
-                            name = title,
+                            title = title,
                             filter =
                                 viewMore.copy(
                                     includeItemTypes = listOf(kind),

@@ -18,6 +18,8 @@ import com.github.damontecres.wholphin.data.model.RememberedTab
 import com.github.damontecres.wholphin.data.model.SeriesTrackChoice
 import com.github.damontecres.wholphin.preferences.AppPreference
 import com.github.damontecres.wholphin.preferences.AppPreferences
+import com.github.damontecres.wholphin.preferences.CardInterfacePreferences
+import com.github.damontecres.wholphin.preferences.CardPreferences
 import com.github.damontecres.wholphin.preferences.ExperimentalPreference
 import com.github.damontecres.wholphin.preferences.HdrOverrideMode
 import com.github.damontecres.wholphin.preferences.ScreensaverPreference
@@ -491,7 +493,9 @@ class AppUpgradeHandler
                 }
             }
 
-            if (previous.isEqualOrBefore(Version.fromString("1.1.2"))) {
+            // Fork: up to 1.1.2-17 (last fork build before merging upstream), because the setting
+            // moved from field 16 to 17 when upstream took 16
+            if (previous.isEqualOrBefore(Version.fromString("1.1.2-17-g0"))) {
                 appPreferences.updateData {
                     it.updateInterfacePreferences {
                         showServerSplashscreen = AppPreference.ShowServerSplashscreen.defaultValue
@@ -511,6 +515,26 @@ class AppUpgradeHandler
                         val stcs = plcs.flatMap(SeriesTrackChoice::from)
                         Timber.i("Migrating %s PLC to %s STC", plcs.size, stcs.size)
                         seriesTrackChoiceDao.save(stcs)
+                    }
+                }
+            }
+
+            if (previous.isEqualOrBefore(Version.fromString("1.1.2-23-g0"))) {
+                appPreferences.updateData {
+                    it.updateInterfacePreferences {
+                        cardInterfacePreferences =
+                            CardInterfacePreferences
+                                .newBuilder()
+                                .apply {
+                                    clearWatchedIndicator()
+                                    addAllWatchedIndicator(CardPreferences.ShowWatchIndicator.defaultValue)
+                                    addAllWatchedProgress(CardPreferences.ShowWatchProgress.defaultValue)
+                                    favoriteIndicator = CardPreferences.ShowFavoritesIndicator.defaultValue
+                                    unwatchedCount = CardPreferences.ShowUnwatchedCount.defaultValue
+                                    episodeEpisodeNumber = CardPreferences.ShowEpisodeNumber.defaultValue
+                                    episodeSeasonNumber = CardPreferences.ShowSeasonNumber.defaultValue
+                                    versionsIndicator = CardPreferences.ShowVersions.defaultValue
+                                }.build()
                     }
                 }
             }

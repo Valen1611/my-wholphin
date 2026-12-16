@@ -98,7 +98,7 @@ class RowSelectorTest {
         items: List<LibraryItem> = library,
     ): List<CachedRow> = RowSelector.select(RowContext(context, items, profile, dailySeed(userId, date), now))
 
-    private val List<CachedRow>.titles get() = map { (it.display.config as HomeRowConfig.GetItems).name }
+    private val List<CachedRow>.titles get() = map { (it.display.config as HomeRowConfig.GetItems).title }
 
     private val dramaFan =
         profile(

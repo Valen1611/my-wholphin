@@ -70,7 +70,7 @@ object FixedGenreRows {
                     title = StringStringProvider(title),
                     config =
                         HomeRowConfig.GetItems(
-                            name = title,
+                            title = title,
                             filter =
                                 HomeGetItemsFilter(
                                     includeItemTypes = listOf(kind),

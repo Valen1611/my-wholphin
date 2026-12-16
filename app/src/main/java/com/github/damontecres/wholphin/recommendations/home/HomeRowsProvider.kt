@@ -140,7 +140,7 @@ class HomeRowsProvider
             title = StringStringProvider(name),
             config =
                 HomeRowConfig.GetItems(
-                    name = name,
+                    title = name,
                     filter =
                         HomeGetItemsFilter(
                             includeItemTypes = listOf(kind),
