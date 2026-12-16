@@ -113,3 +113,22 @@ file touched is listed below with the reason.
 
 The build derives the version from `git describe --tags --match=v*`, so the repo needs upstream's tags
 (`git fetch upstream --tags`) or at least a local `v1.1.2` tag on upstream's release commit.
+
+## Planned: Wake-on-LAN (not started)
+
+Wake the PC that hosts the server from the TV app.
+
+- One global setting: the MAC address, plus an optional broadcast address and port (default
+  `255.255.255.255:9`; a subnet broadcast like `192.168.1.255` if the router drops the global one).
+  The MAC is never written in the code: no default, entered in the app's settings, stored only in the
+  on-device preferences, and never logged.
+- Send the magic packet (6 × `0xFF`, then the MAC 16 times, over UDP broadcast) every time the app
+  comes to the foreground. Not on login: login needs the server already up, and on Android TV it's
+  unclear when the app was really killed. Sending to a PC that's already on is harmless.
+- Know when the server is up by polling `GET /System/Info/Public` (`systemApi.getPublicSystemInfo()`,
+  no auth) every ~3 s with a short timeout. It answers only once Jellyfin itself is ready, and its Id
+  confirms it's the right server. Show "Waking up your PC…", continue to the user list on its own when
+  it answers, and give up after ~2–3 min with an error.
+- "Wake PC" retry button on the user selection screen and on the can't-connect-to-server error.
+- Code in its own package with small `// Fork:` hooks, like the rest of the fork.
+- Test on the real TV: the emulator's NAT doesn't pass LAN broadcasts.
