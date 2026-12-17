@@ -59,6 +59,7 @@ import com.github.damontecres.wholphin.ui.nav.Destination
 import com.github.damontecres.wholphin.ui.serverSupportedMessage
 import com.github.damontecres.wholphin.ui.tryRequestFocus
 import com.github.damontecres.wholphin.util.LoadingState
+import com.github.damontecres.wholphin.wakeonlan.WakePcButton
 import kotlinx.coroutines.launch
 
 @Composable
@@ -166,7 +167,11 @@ fun SwitchUserContent(
 
     when (val st = state.loading) {
         is LoadingState.Error -> {
-            ErrorMessage(st, modifier)
+            // Fork: Wake-on-LAN, see FORK_NOTES.md
+            Column(modifier = modifier.padding(16.dp)) {
+                WakePcButton(server = server, onAwake = { viewModel.init() })
+                ErrorMessage(st)
+            }
         }
 
         LoadingState.Loading,
@@ -258,6 +263,8 @@ fun SwitchUserContent(
                             },
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        // Fork: Wake-on-LAN, see FORK_NOTES.md
+                        WakePcButton(server = server, onAwake = { viewModel.init() })
                     }
                     val resources = LocalResources.current
                     val message =

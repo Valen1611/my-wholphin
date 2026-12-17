@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the fork's Wake-on-LAN feature. See FORK_NOTES.md -->
+<resources>
+    <string name="wol_title">Wake-on-LAN</string>
+    <string name="wol_mac_address">Dirección MAC de la PC</string>
+    <string name="wol_mac_address_not_set">Sin configurar (Wake-on-LAN desactivado)</string>
+    <string name="wol_mac_address_invalid">Dirección MAC inválida (Wake-on-LAN desactivado)</string>
+    <string name="wol_broadcast_address">Dirección de broadcast</string>
+    <string name="wol_broadcast_address_summary">%1$s. Usá host o host:puerto, por ej. 192.168.1.255 si la predeterminada no funciona</string>
+    <string name="wol_broadcast_address_invalid">Dirección inválida (Wake-on-LAN desactivado)</string>
+    <string name="wol_waking_title">Encendiendo tu PC…</string>
+    <string name="wol_waking_message">Esperando que %1$s responda. Sigue solo cuando esté lista.</string>
+    <string name="wol_failed_title">Tu PC no se encendió</string>
+    <string name="wol_failed_message">%1$s no respondió. Revisá que la PC esté enchufada y la dirección MAC en Ajustes → Avanzado → Wake-on-LAN.</string>
+    <string name="wol_try_again">Reintentar</string>
+    <string name="wol_continue_anyway">Continuar igual</string>
+    <string name="wol_wake_pc">Encender PC</string>
+</resources>

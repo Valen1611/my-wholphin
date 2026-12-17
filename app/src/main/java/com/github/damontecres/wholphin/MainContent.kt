@@ -39,6 +39,7 @@ import com.github.damontecres.wholphin.ui.setup.SwitchServerContent
 import com.github.damontecres.wholphin.ui.setup.SwitchUserContent
 import com.github.damontecres.wholphin.ui.util.InterfaceCustomization
 import com.github.damontecres.wholphin.ui.util.LocalInterfaceCustomization
+import com.github.damontecres.wholphin.wakeonlan.WakeOnLanOverlay
 
 @Composable
 fun MainContent(
@@ -161,6 +162,8 @@ fun MainContent(
                         .background(Color.Black.copy(alpha = alpha)),
                 )
             }
+            // Fork: Wake-on-LAN, see FORK_NOTES.md
+            WakeOnLanOverlay()
         }
     }
 }

@@ -13,6 +13,7 @@ import com.github.damontecres.wholphin.ui.formatMaxBitrate
 import com.github.damontecres.wholphin.ui.nav.Destination
 import com.github.damontecres.wholphin.ui.preferences.ConditionalPreferences
 import com.github.damontecres.wholphin.ui.preferences.PreferenceGroup
+import com.github.damontecres.wholphin.wakeonlan.WakeOnLanPreferenceGroup
 import com.github.damontecres.wholphin.ui.preferences.PreferenceScreenOption
 import com.github.damontecres.wholphin.ui.preferences.PreferenceValidation
 import com.github.damontecres.wholphin.util.DebugLogTree
@@ -1409,6 +1410,8 @@ val advancedPreferences =
                     ),
             ),
         )
+        // Fork: Wake-on-LAN, see FORK_NOTES.md
+        add(WakeOnLanPreferenceGroup)
         if (UpdateChecker.ACTIVE) {
             add(
                 PreferenceGroup(

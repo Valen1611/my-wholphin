@@ -13,6 +13,8 @@ file touched is listed below with the reason.
 |---|---|
 | `app/src/main/java/.../wholphin/recommendations/` | Dynamic home & per-profile recommendations |
 | `app/src/main/res/values*/strings_recommendations.xml` | Strings for the dynamic home (prefixed `rec_`) |
+| `app/src/main/java/.../wholphin/wakeonlan/` | Wake-on-LAN |
+| `app/src/main/res/values*/strings_wakeonlan.xml` | Strings for Wake-on-LAN (prefixed `wol_`) |
 | `FORK_NOTES.md` | This file |
 
 ## Upstream files touched
@@ -39,6 +41,17 @@ file touched is listed below with the reason.
 | `preferences/AppPreference.kt` | `DynamicHome` setting, listed in Advanced → Interface |
 | `test/.../test/TestHomeRowJobs.kt` | Pass-through `HomeRowsProvider` mock for the extra `HomeViewModel` constructor parameter |
 | `services/tvprovider/TvProviderWorker.kt` | Hook: update the recommendation channels right after `addOtherChannels()`, which deletes all of the app's preview programs on every run |
+
+### Wake-on-LAN
+
+| File | Why |
+|---|---|
+| `MainActivity.kt` | Hook: `MainActivityViewModel.appStart` calls `WakeOnLanService.wakeOnAppStart()` before handling the intent / restoring the session |
+| `MainContent.kt` | Hook: `WakeOnLanOverlay()`, the full screen "Waking up your PC…" dialog |
+| `ui/setup/SwitchUserContent.kt` | "Wake PC" button on the can't-connect error and below the user list |
+| `proto/WholphinDataStore.proto` | `AppPreferences.wake_on_lan_preferences` (field 1001, far from upstream's numbers) |
+| `preferences/AppPreference.kt` | Lists the Wake-on-LAN group in Advanced settings |
+| `test/.../TestMainActivityViewModel.kt` | Relaxed `WakeOnLanService` mock for the extra constructor parameter |
 
 ## Dynamic home design
 
@@ -114,21 +127,20 @@ file touched is listed below with the reason.
 The build derives the version from `git describe --tags --match=v*`, so the repo needs upstream's tags
 (`git fetch upstream --tags`) or at least a local `v1.1.2` tag on upstream's release commit.
 
-## Planned: Wake-on-LAN (not started)
+## Wake-on-LAN
 
-Wake the PC that hosts the server from the TV app.
+Wakes the PC that hosts the server from the TV app.
 
-- One global setting: the MAC address, plus an optional broadcast address and port (default
-  `255.255.255.255:9`; a subnet broadcast like `192.168.1.255` if the router drops the global one).
-  The MAC is never written in the code: no default, entered in the app's settings, stored only in the
-  on-device preferences, and never logged.
-- Send the magic packet (6 × `0xFF`, then the MAC 16 times, over UDP broadcast) every time the app
-  comes to the foreground. Not on login: login needs the server already up, and on Android TV it's
-  unclear when the app was really killed. Sending to a PC that's already on is harmless.
-- Know when the server is up by polling `GET /System/Info/Public` (`systemApi.getPublicSystemInfo()`,
-  no auth) every ~3 s with a short timeout. It answers only once Jellyfin itself is ready, and its Id
-  confirms it's the right server. Show "Waking up your PC…", continue to the user list on its own when
-  it answers, and give up after ~2–3 min with an error.
-- "Wake PC" retry button on the user selection screen and on the can't-connect-to-server error.
-- Code in its own package with small `// Fork:` hooks, like the rest of the fork.
+- Settings → Advanced → Wake-on-LAN: the PC's MAC address, plus an optional broadcast address
+  (`host` or `host:port`, default `255.255.255.255:9`; a subnet broadcast like `192.168.1.255` if the
+  router drops the global one). The MAC is never written in the code: no default, entered on the TV,
+  stored only in the on-device preferences, never logged. Blank or invalid MAC = feature off.
+- Every time the app comes to the foreground (`appStart`: launch, `onRestart`, new intent), the magic
+  packet (6 × `0xFF` + the MAC 16 times, UDP broadcast, sent 3 times) goes out, then the most recent
+  server is checked with `GET /System/Info/Public` (3 s timeout). No server changes are needed.
+- If it doesn't answer: full screen "Waking up your PC…", polling every 3 s (packet re-sent every
+  5 polls) until it answers with the right server Id, then startup continues on its own. After 3 min:
+  "Try again" / "Continue anyway". If a user was already active, home is reloaded after waking.
+- "Wake PC" button (only shown when a MAC is set) on the user selection screen and its
+  can't-connect error; it reloads the user list once the server answers.
 - Test on the real TV: the emulator's NAT doesn't pass LAN broadcasts.

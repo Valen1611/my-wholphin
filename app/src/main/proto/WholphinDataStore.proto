@@ -296,4 +296,14 @@ message AppPreferences {
   PhotoPreferences photo_preferences = 12;
   MusicPreferences music_preferences = 13;
   ExperimentalPreferences experimental_preferences = 14;
+
+  // Fork: Wake-on-LAN, see FORK_NOTES.md. High field number to stay clear of upstream's.
+  WakeOnLanPreferences wake_on_lan_preferences = 1001;
+}
+
+// Fork: Wake-on-LAN, see FORK_NOTES.md. Only ever set from the app's settings, on the device.
+message WakeOnLanPreferences {
+  string mac_address = 1;
+  // "host" or "host:port"; empty means 255.255.255.255:9
+  string broadcast_address = 2;
 }
