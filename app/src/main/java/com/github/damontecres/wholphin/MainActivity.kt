@@ -70,6 +70,7 @@ import com.github.damontecres.wholphin.util.DebugLogTree
 import com.github.damontecres.wholphin.util.ExceptionHandler
 import com.github.damontecres.wholphin.util.WholphinDispatchers
 import com.github.damontecres.wholphin.util.requestSerializersModule
+import com.github.damontecres.wholphin.wakeonlan.WakeOnLanService
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -428,6 +429,8 @@ class MainActivityViewModel
         private val backdropService: BackdropService,
         private val appUpgradeHandler: AppUpgradeHandler,
         private val intentService: IntentService,
+        // Fork: Wake-on-LAN, see FORK_NOTES.md
+        private val wakeOnLanService: WakeOnLanService,
     ) : ViewModel() {
         private val mutex = Mutex()
 
@@ -442,6 +445,13 @@ class MainActivityViewModel
                             context,
                             "Error during app upgrade: ${ex.localizedMessage}",
                         )
+                    }
+
+                    // Fork: Wake-on-LAN, see FORK_NOTES.md
+                    try {
+                        wakeOnLanService.wakeOnAppStart()
+                    } catch (ex: Exception) {
+                        Timber.e(ex, "Error during Wake-on-LAN")
                     }
 
                     try {
