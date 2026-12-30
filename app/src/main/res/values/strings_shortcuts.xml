@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the fork's number key shortcuts. See FORK_NOTES.md -->
+<resources>
+    <string name="keys_subtitles_on">Subtitles: %1$s</string>
+    <string name="keys_subtitles_off">Subtitles off</string>
+    <string name="keys_no_subtitles">No subtitles available</string>
+</resources>

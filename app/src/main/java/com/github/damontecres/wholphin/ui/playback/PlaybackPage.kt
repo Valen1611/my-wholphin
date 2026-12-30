@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntSize
@@ -75,6 +76,7 @@ import com.github.damontecres.wholphin.preferences.DpadSeekMode
 import com.github.damontecres.wholphin.preferences.PlayerBackend
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.preferences.skipBackOnResume
+import com.github.damontecres.wholphin.shortcuts.PlayerNumberKeys
 import com.github.damontecres.wholphin.ui.AppColors
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.LocalImageUrlService
@@ -244,6 +246,17 @@ fun PlaybackPageContent(
             )
         seekBarState.onValueChange(skipPosition)
     }
+    // Fork: number key shortcuts, see FORK_NOTES.md
+    val context = LocalContext.current
+    val numberKeys =
+        remember(viewModel) {
+            PlayerNumberKeys(
+                context = context,
+                getCurrentPlayback = { viewModel.state.value.currentPlayback },
+                getSubtitleStreams = { viewModel.state.value.currentMediaInfo.subtitleStreams },
+                changeSubtitleStream = { viewModel.changeSubtitleStream(it) },
+            )
+        }
     val keyHandler =
         remember(preferences) {
             PlaybackKeyHandler(
@@ -346,7 +359,8 @@ fun PlaybackPageContent(
                 Modifier
                     .fillMaxSize(playerSize)
                     .align(Alignment.TopCenter)
-                    .onKeyEvent(keyHandler::onKeyEvent)
+                    // Fork: number key shortcuts, see FORK_NOTES.md
+                    .onKeyEvent { numberKeys.onKeyEvent(it) || keyHandler.onKeyEvent(it) }
                     .focusRequester(focusRequester)
                     .focusable(),
         ) {

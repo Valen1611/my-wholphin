@@ -15,6 +15,8 @@ file touched is listed below with the reason.
 | `app/src/main/res/values*/strings_recommendations.xml` | Strings for the dynamic home (prefixed `rec_`) |
 | `app/src/main/java/.../wholphin/wakeonlan/` | Wake-on-LAN |
 | `app/src/main/res/values*/strings_wakeonlan.xml` | Strings for Wake-on-LAN (prefixed `wol_`) |
+| `app/src/main/java/.../wholphin/shortcuts/` | Number key shortcuts in the player |
+| `app/src/main/res/values*/strings_shortcuts.xml` | Strings for the shortcuts (prefixed `keys_`) |
 | `FORK_NOTES.md` | This file |
 
 ## Upstream files touched
@@ -52,6 +54,12 @@ file touched is listed below with the reason.
 | `proto/WholphinDataStore.proto` | `AppPreferences.wake_on_lan_preferences` (field 1001, far from upstream's numbers) |
 | `preferences/AppPreference.kt` | Lists the Wake-on-LAN group in Advanced settings |
 | `test/.../TestMainActivityViewModel.kt` | Relaxed `WakeOnLanService` mock for the extra constructor parameter |
+
+### Number shortcuts
+
+| File | Why |
+|---|---|
+| `ui/playback/PlaybackPage.kt` | Hook: `PlayerNumberKeys` sees key events before the playback key handler (9: subtitles on/off) |
 
 ## Dynamic home design
 
