@@ -17,6 +17,8 @@ file touched is listed below with the reason.
 | `app/src/main/res/values*/strings_wakeonlan.xml` | Strings for Wake-on-LAN (prefixed `wol_`) |
 | `app/src/main/java/.../wholphin/shortcuts/` | Number key shortcuts in the player |
 | `app/src/main/res/values*/strings_shortcuts.xml` | Strings for the shortcuts (prefixed `keys_`) |
+| `app/src/main/java/.../wholphin/poweroff/` | "Turn off PC" |
+| `app/src/main/res/values*/strings_poweroff.xml` | Strings for "Turn off PC" (prefixed `off_`) |
 | `FORK_NOTES.md` | This file |
 
 ## Upstream files touched
@@ -60,6 +62,12 @@ file touched is listed below with the reason.
 | File | Why |
 |---|---|
 | `ui/playback/PlaybackPage.kt` | Hook: `PlayerNumberKeys` sees key events before the playback key handler (9: subtitles on/off) |
+
+### Turn off PC
+
+| File | Why |
+|---|---|
+| `ui/nav/NavDrawer.kt` | Hook: `PowerOffNavItem()` above Settings |
 
 ## Dynamic home design
 
@@ -152,3 +160,10 @@ Wakes the PC that hosts the server from the TV app.
 - "Wake PC" button (only shown when a MAC is set) on the user selection screen and its
   can't-connect error; it reloads the user list once the server answers.
 - Test on the real TV: the emulator's NAT doesn't pass LAN broadcasts.
+
+## Turn off PC
+
+"Turn off PC" in the side menu, only shown when a Wake-on-LAN MAC is set. It sends
+`POST http://<server host>:47801/v1/off` with the user's Jellyfin token and the device Id to `auto-off`,
+a separate program on the server's PC. That program decides: it refuses, with reasons, if another device
+is using Jellyfin. When it accepts, the app closes, and opening it again wakes the PC.

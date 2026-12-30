@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the fork's "Turn off PC". See FORK_NOTES.md -->
+<resources>
+    <string name="off_turn_off_pc">Apagar PC</string>
+    <string name="off_confirm_title">¿Apagar la PC?</string>
+    <string name="off_confirm_message">Queda encendida si alguien más la está usando.</string>
+    <string name="off_confirm">Apagar</string>
+    <string name="off_asking">Consultando a la PC…</string>
+    <string name="off_turning_off">La PC se está apagando</string>
+    <string name="off_refused_title">La PC queda encendida</string>
+    <string name="off_failed_title">No se pudo apagar la PC</string>
+    <string name="off_failed_message">La PC no respondió. Revisá que auto-off esté instalado en ella.</string>
+    <string name="off_ok">OK</string>
+</resources>

@@ -70,6 +70,7 @@ import androidx.tv.material3.Text
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.JellyfinServer
 import com.github.damontecres.wholphin.data.model.JellyfinUser
+import com.github.damontecres.wholphin.poweroff.PowerOffNavItem
 import com.github.damontecres.wholphin.preferences.AppThemeColors
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.services.BackdropService
@@ -519,6 +520,8 @@ fun NavDrawer(
                                 )
                             }
                         }
+                        // Fork: "Turn off PC", see FORK_NOTES.md. Settings must stay last: it is the footer
+                        item { PowerOffNavItem(drawerOpen = isOpen) }
                         item {
                             val interactionSource = remember { MutableInteractionSource() }
                             IconNavItem(
