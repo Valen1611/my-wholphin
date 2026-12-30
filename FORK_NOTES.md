@@ -66,6 +66,12 @@ file touched is listed below with the reason.
 |---|---|
 | `ui/playback/PlaybackPage.kt` | Hook: `PlayerNumberKeys` sees key events before the playback key handler (9: subtitles on/off) |
 
+### One card per show
+
+| File | Why |
+|---|---|
+| `ui/components/RecommendedTvShow.kt` | "Recently released" and "Recently added" of a TV library list shows instead of episodes: by premiere date, and by when an episode was last added |
+
 ### Turn off PC
 
 | File | Why |

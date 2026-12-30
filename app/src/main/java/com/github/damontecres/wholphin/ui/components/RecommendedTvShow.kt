@@ -56,20 +56,19 @@ private fun getRecommendedRows(
             GetItemsRequest(
                 parentId = parentId,
                 fields = SlimItemFields,
-                includeItemTypes = listOf(BaseItemKind.EPISODE),
+                // Fork: one card per show instead of per episode, see FORK_NOTES.md
+                includeItemTypes = listOf(BaseItemKind.SERIES),
                 recursive = true,
                 enableUserData = true,
                 sortBy =
                     listOf(
                         ItemSortBy.PREMIERE_DATE,
-                        ItemSortBy.SERIES_SORT_NAME,
-                        ItemSortBy.AIRED_EPISODE_ORDER,
+                        ItemSortBy.SORT_NAME,
                     ),
                 sortOrder =
                     listOf(
                         SortOrder.DESCENDING,
                         SortOrder.ASCENDING,
-                        SortOrder.DESCENDING,
                     ),
                 enableTotalRecordCount = false,
                 maxPremiereDate = LocalDateTime.now(),
@@ -83,10 +82,11 @@ private fun getRecommendedRows(
             GetItemsRequest(
                 parentId = parentId,
                 fields = SlimItemFields,
-                includeItemTypes = listOf(BaseItemKind.EPISODE),
+                // Fork: one card per show instead of per episode, see FORK_NOTES.md
+                includeItemTypes = listOf(BaseItemKind.SERIES),
                 recursive = true,
                 enableUserData = true,
-                sortBy = listOf(ItemSortBy.DATE_CREATED),
+                sortBy = listOf(ItemSortBy.DATE_LAST_CONTENT_ADDED),
                 sortOrder = listOf(SortOrder.DESCENDING),
                 enableTotalRecordCount = false,
             ),
