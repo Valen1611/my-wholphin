@@ -28,6 +28,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import com.github.damontecres.wholphin.autoupdate.AutoUpdateOverlay
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.services.BackdropService
 import com.github.damontecres.wholphin.services.NavigationManager
@@ -164,6 +165,8 @@ fun MainContent(
             }
             // Fork: Wake-on-LAN, see FORK_NOTES.md
             WakeOnLanOverlay()
+            // Fork: automatic updates, see FORK_NOTES.md
+            AutoUpdateOverlay(navigationManager)
         }
     }
 }

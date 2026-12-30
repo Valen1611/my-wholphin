@@ -19,6 +19,9 @@ file touched is listed below with the reason.
 | `app/src/main/res/values*/strings_shortcuts.xml` | Strings for the shortcuts (prefixed `keys_`) |
 | `app/src/main/java/.../wholphin/poweroff/` | "Turn off PC" |
 | `app/src/main/res/values*/strings_poweroff.xml` | Strings for "Turn off PC" (prefixed `off_`) |
+| `app/src/main/java/.../wholphin/autoupdate/` | Automatic updates from this fork's releases |
+| `app/src/main/res/values*/strings_autoupdate.xml` | Strings for the automatic updates (prefixed `upd_`) |
+| `release.sh` | Builds, signs and publishes a release |
 | `FORK_NOTES.md` | This file |
 
 ## Upstream files touched
@@ -68,6 +71,15 @@ file touched is listed below with the reason.
 | File | Why |
 |---|---|
 | `ui/nav/NavDrawer.kt` | Hook: `PowerOffNavItem()` above Settings |
+
+### Automatic updates
+
+| File | Why |
+|---|---|
+| `MainActivity.kt` | Hooks in `onStart` (check, instead of upstream's "update available" message) and `onStop` (install) |
+| `MainContent.kt` | Hook: `AutoUpdateOverlay()`, the "Update ready" dialog |
+| `preferences/AppPreference.kt` | The default update URL is this fork's releases |
+| `AndroidManifest.xml` | `UPDATE_PACKAGES_WITHOUT_USER_ACTION` permission and `AutoUpdateReceiver` |
 
 ## Dynamic home design
 
@@ -167,3 +179,24 @@ Wakes the PC that hosts the server from the TV app.
 `POST http://<server host>:47801/v1/off` with the user's Jellyfin token and the device Id to `auto-off`,
 a separate program on the server's PC. That program decides: it refuses, with reasons, if another device
 is using Jellyfin. When it accepts, the app closes, and opening it again wakes the PC.
+
+## Releases and automatic updates
+
+Releases are published on GitHub with `./release.sh`, from `main` and once pushed. Nothing else publishes:
+upstream's "Create release" and "Development build" workflows are disabled in the fork's Actions settings.
+
+- `./release.sh --build-only` builds and signs the APKs into `build/release/` and publishes nothing.
+- The release is named like `git describe` (`v1.1.2-44-gabc1234`), which `Version` can compare. The tag is
+  `fork-...`, never `v...`: the build takes the version from `v*` tags.
+- In `~/.config/wholphin-release/`, never in git: `release.keystore` (alias `wholphin`),
+  `certificate.sha256` (written by the script the first time, so a release with another key is refused) and
+  the optional `private.txt` (texts that must not be published, one per line).
+- **If the key is lost, installed apps can't be updated**, only uninstalled and installed again.
+
+In the app (only release builds: the debug build finds no `-debug` APK in the releases):
+
+- When it opens and "check for updates" is on, it downloads a newer release into its private files.
+- Android 12+: installed without asking 5 s after leaving the app, unless music or an external player is on.
+- Older Android, or if Android wants a confirmation: "Update ready" dialog, never over a video.
+- "Cancel", or a failed install: not tried again until the app is restarted.
+- A saved update URL that is still upstream's is replaced: those APKs have another signature.

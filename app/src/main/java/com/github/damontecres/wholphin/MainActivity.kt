@@ -31,6 +31,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
+import com.github.damontecres.wholphin.autoupdate.AutoUpdateService
 import com.github.damontecres.wholphin.data.ServerRepository
 import com.github.damontecres.wholphin.preferences.AppPreferences
 import com.github.damontecres.wholphin.preferences.PlayerBackend
@@ -50,7 +51,6 @@ import com.github.damontecres.wholphin.services.ServerEventListener
 import com.github.damontecres.wholphin.services.SetupDestination
 import com.github.damontecres.wholphin.services.SetupNavigationManager
 import com.github.damontecres.wholphin.services.SuggestionsSchedulerService
-import com.github.damontecres.wholphin.services.UpdateChecker
 import com.github.damontecres.wholphin.services.UserPreferencesService
 import com.github.damontecres.wholphin.services.UserSwitchListener
 import com.github.damontecres.wholphin.services.hilt.AuthOkHttpClient
@@ -111,9 +111,6 @@ class MainActivity : AppCompatActivity() {
     lateinit var setupNavigationManager: SetupNavigationManager
 
     @Inject
-    lateinit var updateChecker: UpdateChecker
-
-    @Inject
     lateinit var playbackLifecycleObserver: PlaybackLifecycleObserver
 
     @Inject
@@ -150,6 +147,10 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var intentService: IntentService
+
+    // Fork: automatic updates, see FORK_NOTES.md
+    @Inject
+    lateinit var autoUpdateService: AutoUpdateService
 
     private var signInAuto = true
     private var playerBackend: PlayerBackend? = null
@@ -324,6 +325,8 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         Timber.d("onStop")
+        // Fork: automatic updates, see FORK_NOTES.md
+        autoUpdateService.onAppStop(stillInUse = playExternalViewModel.launched.value)
         screensaverService.stop(true)
         tvProviderSchedulerService.launchOneTimeRefresh()
     }
@@ -336,22 +339,8 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         Timber.d("onStart")
-
-        lifecycleScope.launchDefault {
-            val appPreferences = userPreferencesDataStore.data.first()
-            if (UpdateChecker.ACTIVE && appPreferences.autoCheckForUpdates) {
-                try {
-                    updateChecker.maybeShowUpdateToast(
-                        appPreferences.updateUrl,
-                    )
-                } catch (ex: Exception) {
-                    Timber.w(
-                        ex,
-                        "Exception during update check",
-                    )
-                }
-            }
-        }
+        // Fork: automatic updates, instead of upstream's "update available" message. See FORK_NOTES.md
+        autoUpdateService.onAppStart()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
