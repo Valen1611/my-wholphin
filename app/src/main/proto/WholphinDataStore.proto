@@ -217,8 +217,10 @@ message InterfacePreferences {
   repeated DisplayToggle display_toggles = 15;
 
   CardInterfacePreferences card_interface_preferences = 16;
-  // Fork: 17 because upstream took 16 after v1.1.2
-  bool show_server_splashscreen = 17;
+  string trailer_app = 17;
+
+  // Fork: high field number to stay clear of upstream's. It was 16 and then 17 until upstream took them
+  bool show_server_splashscreen = 1001;
 }
 
 message CardInterfacePreferences {

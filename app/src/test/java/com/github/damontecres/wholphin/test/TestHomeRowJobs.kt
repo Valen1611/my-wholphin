@@ -94,6 +94,8 @@ class TestHomeRowJobs {
                         coEvery { resolve(any(), any()) } answers { firstArg() }
                         every { cachedRow(any(), any()) } returns null
                     },
+                api = mockk(),
+                musicService = mockk(),
             )
     }
 

@@ -493,9 +493,9 @@ class AppUpgradeHandler
                 }
             }
 
-            // Fork: up to 1.1.2-17 (last fork build before merging upstream), because the setting
-            // moved from field 16 to 17 when upstream took 16
-            if (previous.isEqualOrBefore(Version.fromString("1.1.2-17-g0"))) {
+            // Fork: up to 1.1.2-46 (last fork build before merging upstream), because the setting
+            // moved from field 17 to 1001 when upstream took 17
+            if (previous.isEqualOrBefore(Version.fromString("1.1.2-46-g0"))) {
                 appPreferences.updateData {
                     it.updateInterfacePreferences {
                         showServerSplashscreen = AppPreference.ShowServerSplashscreen.defaultValue
@@ -535,6 +535,24 @@ class AppUpgradeHandler
                                     episodeSeasonNumber = CardPreferences.ShowSeasonNumber.defaultValue
                                     versionsIndicator = CardPreferences.ShowVersions.defaultValue
                                 }.build()
+                    }
+                }
+            }
+
+            if (previous.isLessThan(Version.fromString("1.2.0-0-g0"))) {
+                // Force a re-save of all users so that the DB contains the encrypted strings
+                serverDao.getServers().flatMap { it.users }.forEach { user ->
+                    try {
+                        serverDao.addOrUpdateUser(user)
+                    } catch (ex: Exception) {
+                        Timber.e(ex, "Error saving %s", user.id)
+                    }
+                }
+                seerrServerDao.getServers().flatMap { it.users }.forEach { user ->
+                    try {
+                        seerrServerDao.addUser(user)
+                    } catch (ex: Exception) {
+                        Timber.e(ex, "Error saving seerr %s", user.jellyfinUserRowId)
                     }
                 }
             }
