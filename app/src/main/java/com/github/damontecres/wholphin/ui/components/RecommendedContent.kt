@@ -14,6 +14,7 @@ import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.ServerRepository
 import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.data.model.HomeRowViewOptions
+import com.github.damontecres.wholphin.libraries.GenresRow
 import com.github.damontecres.wholphin.preferences.AppPreferences
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.services.BackdropService
@@ -59,6 +60,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.model.api.BaseItemKind
+import org.jellyfin.sdk.model.api.request.GetGenresRequest
 import org.jellyfin.sdk.model.api.request.GetItemsRequest
 import timber.log.Timber
 import java.util.UUID
@@ -78,6 +80,8 @@ class RecommendedViewModel
         private val mediaManagementService: MediaManagementService,
         private val suggestionService: SuggestionService,
         val serverReportService: ServerReportService,
+        // Fork: genres as a row, see FORK_NOTES.md
+        private val genresRow: GenresRow,
         @Assisted private val parentId: UUID,
         @Assisted private val suggestionsType: BaseItemKind,
         @Assisted private val recommendedRows: List<RecommendedRow<*>>,
@@ -116,13 +120,23 @@ class RecommendedViewModel
                         viewModelScope.launchIO {
                             val result =
                                 try {
-                                    val items = execute(row, limit)
-                                    HomeRowLoadingState.Success(
-                                        title,
-                                        items,
-                                        viewOptions,
-                                        showViewMore = items.size >= limit,
-                                    )
+                                    // Fork: genres as a row, see FORK_NOTES.md
+                                    if (row.request is GetGenresRequest) {
+                                        HomeRowLoadingState.Success(
+                                            title,
+                                            genresRow.load(row.request, viewModelScope),
+                                            HomeRowViewOptions.genreDefault,
+                                            showViewMore = false,
+                                        )
+                                    } else {
+                                        val items = execute(row, limit)
+                                        HomeRowLoadingState.Success(
+                                            title,
+                                            items,
+                                            viewOptions,
+                                            showViewMore = items.size >= limit,
+                                        )
+                                    }
                                 } catch (ex: Exception) {
                                     Timber.e(ex, "Exception fetching %s", title)
                                     HomeRowLoadingState.Error(title, null, ex)

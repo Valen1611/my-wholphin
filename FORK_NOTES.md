@@ -21,6 +21,7 @@ file touched is listed below with the reason.
 | `app/src/main/res/values*/strings_poweroff.xml` | Strings for "Turn off PC" (prefixed `off_`) |
 | `app/src/main/java/.../wholphin/autoupdate/` | Automatic updates from this fork's releases |
 | `app/src/main/res/values*/strings_autoupdate.xml` | Strings for the automatic updates (prefixed `upd_`) |
+| `app/src/main/java/.../wholphin/libraries/` | Genres row of the movie and show libraries |
 | `release.sh` | Builds, signs and publishes a release |
 | `FORK_NOTES.md` | This file |
 
@@ -82,6 +83,14 @@ In the player: 1 next episodes (only in shows), 2/3 previous/next chapter, 4 sub
 |---|---|
 | `ui/playback/overlay/PlaybackControls.kt` | Without the skip back/forward buttons. Subtitles button only if there are any, audio button only if there is more than one track (`LocalTrackButtons`, set in `PlaybackPage.kt`) |
 | `ui/playback/PlaybackKeyHandler.kt`, `ui/playback/PlaybackPage.kt` | OK pauses and shows the controls (`showControlsOnPause`), or resumes if paused with the controls hidden. The "one click pause" setting now only matters for music |
+
+### Genres as a row
+
+| File | Why |
+|---|---|
+| `ui/detail/CollectionFolderTv.kt`, `ui/detail/CollectionFolderMovie.kt` | No genres tab, nor studios for shows |
+| `ui/components/RecommendedTvShow.kt`, `ui/components/RecommendedMovie.kt` | Genres row, after what is being watched |
+| `ui/components/RecommendedContent.kt` | Hook: that row is loaded by `GenresRow` |
 
 ### Skip forward
 

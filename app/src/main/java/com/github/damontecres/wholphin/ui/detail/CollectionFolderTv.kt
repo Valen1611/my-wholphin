@@ -20,9 +20,7 @@ import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.services.NavigationManager
 import com.github.damontecres.wholphin.ui.components.CollectionFolderView
 import com.github.damontecres.wholphin.ui.components.ErrorMessage
-import com.github.damontecres.wholphin.ui.components.GenreCardGrid
 import com.github.damontecres.wholphin.ui.components.RecommendedTvShow
-import com.github.damontecres.wholphin.ui.components.StudioCardGrid
 import com.github.damontecres.wholphin.ui.components.TabDetails
 import com.github.damontecres.wholphin.ui.components.TabbedPage
 import com.github.damontecres.wholphin.ui.components.ViewOptionsPoster
@@ -30,7 +28,6 @@ import com.github.damontecres.wholphin.ui.data.SeriesSortOptions
 import com.github.damontecres.wholphin.ui.nav.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import org.jellyfin.sdk.model.api.BaseItemKind
-import org.jellyfin.sdk.model.api.CollectionType
 import javax.inject.Inject
 
 @HiltViewModel
@@ -52,8 +49,7 @@ fun CollectionFolderTv(
             listOf(
                 TabDetails(R.string.recommended),
                 TabDetails(R.string.library),
-                TabDetails(R.string.genres),
-                TabDetails(R.string.studios),
+                // Fork: no genres or studios tab, genres are a row in recommended. See FORK_NOTES.md
             )
         }
     val onClickItem =
@@ -114,31 +110,6 @@ fun CollectionFolderTv(
                     onClickItem = onClickItem,
                     playEnabled = false,
                     focusRequesterOnEmpty = tabDetails.tabFocusRequester,
-                )
-            }
-
-            // Genres
-            2 -> {
-                GenreCardGrid(
-                    itemId = destination.itemId,
-                    includeItemTypes = listOf(BaseItemKind.SERIES),
-                    collectionType = CollectionType.TVSHOWS,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .focusRequester(tabDetails.contentFocusRequester),
-                )
-            }
-
-            // Studios
-            3 -> {
-                StudioCardGrid(
-                    itemId = destination.itemId,
-                    includeItemTypes = listOf(BaseItemKind.SERIES),
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .focusRequester(tabDetails.contentFocusRequester),
                 )
             }
 

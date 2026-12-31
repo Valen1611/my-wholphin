@@ -16,7 +16,6 @@ import com.github.damontecres.wholphin.data.model.GetItemsFilter
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.ui.components.CollectionFolderView
 import com.github.damontecres.wholphin.ui.components.ErrorMessage
-import com.github.damontecres.wholphin.ui.components.GenreCardGrid
 import com.github.damontecres.wholphin.ui.components.RecommendedMovie
 import com.github.damontecres.wholphin.ui.components.TabDetails
 import com.github.damontecres.wholphin.ui.components.TabbedPage
@@ -26,7 +25,6 @@ import com.github.damontecres.wholphin.ui.data.VideoSortOptions
 import com.github.damontecres.wholphin.ui.nav.Destination
 import com.github.damontecres.wholphin.ui.preferences.PreferencesViewModel
 import org.jellyfin.sdk.model.api.BaseItemKind
-import org.jellyfin.sdk.model.api.CollectionType
 
 @Composable
 fun CollectionFolderMovie(
@@ -41,7 +39,7 @@ fun CollectionFolderMovie(
                 TabDetails(R.string.recommended),
                 TabDetails(R.string.library),
                 TabDetails(R.string.collections),
-                TabDetails(R.string.genres),
+                // Fork: no genres tab, genres are a row in recommended. See FORK_NOTES.md
             )
         }
 
@@ -130,19 +128,6 @@ fun CollectionFolderMovie(
                     },
                     playEnabled = false,
                     focusRequesterOnEmpty = tabDetails.tabFocusRequester,
-                )
-            }
-
-            // Genres
-            3 -> {
-                GenreCardGrid(
-                    itemId = destination.itemId,
-                    includeItemTypes = listOf(BaseItemKind.MOVIE),
-                    collectionType = CollectionType.MOVIES,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .focusRequester(tabDetails.contentFocusRequester),
                 )
             }
 

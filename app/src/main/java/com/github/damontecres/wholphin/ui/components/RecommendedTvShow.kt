@@ -8,12 +8,14 @@ import com.github.damontecres.wholphin.data.model.HomeRowViewOptions
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.ui.SlimItemFields
 import com.github.damontecres.wholphin.ui.data.RowColumn
+import com.github.damontecres.wholphin.util.GetGenresRequestHandler
 import com.github.damontecres.wholphin.util.GetItemsRequestHandler
 import com.github.damontecres.wholphin.util.GetNextUpRequestHandler
 import com.github.damontecres.wholphin.util.GetResumeItemsRequestHandler
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ItemSortBy
 import org.jellyfin.sdk.model.api.SortOrder
+import org.jellyfin.sdk.model.api.request.GetGenresRequest
 import org.jellyfin.sdk.model.api.request.GetItemsRequest
 import org.jellyfin.sdk.model.api.request.GetNextUpRequest
 import org.jellyfin.sdk.model.api.request.GetResumeItemsRequest
@@ -47,6 +49,16 @@ private fun getRecommendedRows(
                 enableResumable = false,
                 enableUserData = true,
                 enableRewatching = enableRewatching,
+            ),
+    ),
+    // Fork: genres as a row instead of a tab, see FORK_NOTES.md
+    RecommendedRow(
+        title = R.string.genres,
+        handler = GetGenresRequestHandler,
+        request =
+            GetGenresRequest(
+                parentId = parentId,
+                includeItemTypes = listOf(BaseItemKind.SERIES),
             ),
     ),
     RecommendedRow(
