@@ -84,6 +84,14 @@ In the player: 1 next episodes (only in shows), 2/3 previous/next chapter, 4 sub
 | `ui/playback/overlay/PlaybackControls.kt` | Without the skip back/forward buttons. Subtitles button only if there are any, audio button only if there is more than one track (`LocalTrackButtons`, set in `PlaybackPage.kt`) |
 | `ui/playback/PlaybackKeyHandler.kt`, `ui/playback/PlaybackPage.kt` | OK pauses and shows the controls (`showControlsOnPause`), or resumes if paused with the controls hidden. The "one click pause" setting now only matters for music |
 
+### Smaller images
+
+| File | Why |
+|---|---|
+| `services/BackdropService.kt` | Backdrops are requested at the width of the screen (they were 4K on a 720p interface), and the palette is read from a small copy |
+| `ui/components/TitleOrLogo.kt` | Logos are requested up to 240 px high instead of at their original size |
+| `app/build.gradle.kts` | `-Pfast`: the debug app built like a release (minified, not debuggable), to measure speed on the TV |
+
 ### Genres as a row
 
 | File | Why |

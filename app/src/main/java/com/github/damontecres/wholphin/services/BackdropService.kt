@@ -60,7 +60,12 @@ class BackdropService
                     if (item.type == BaseItemKind.GENRE) {
                         item.imageUrlOverride
                     } else {
-                        imageUrlService.getItemImageUrl(item, ImageType.BACKDROP)
+                        // Fork: no bigger than the screen, see FORK_NOTES.md
+                        imageUrlService.getItemImageUrl(
+                            item,
+                            ImageType.BACKDROP,
+                            fillWidth = context.resources.displayMetrics.widthPixels,
+                        )
                     }
                 submit(item.id.toString(), imageUrl)
             }
@@ -148,6 +153,8 @@ class BackdropService
                             .data(imageUrl)
                             .allowHardware(false)
                             .bitmapConfig(Bitmap.Config.ARGB_8888)
+                            // Fork: the palette doesn't need the whole image, see FORK_NOTES.md
+                            .size(PALETTE_IMAGE_SIZE)
                             .build()
 
                     val result = loader.execute(request)
@@ -240,6 +247,8 @@ class BackdropService
             extractedColorCache.evictAll()
         }
     }
+
+private const val PALETTE_IMAGE_SIZE = 256
 
 /**
  * The result from determining the backdrop URL and extracted colors for the dynamic backdrop

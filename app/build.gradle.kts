@@ -127,9 +127,14 @@ configure<ApplicationExtension> {
         }
 
         debug {
-            isMinifyEnabled = false
-            isShrinkResources = false
-            isDebuggable = true
+            // Fork: -Pfast builds the debug app as fast as a release, to measure speed. See FORK_NOTES.md
+            val fast = providers.gradleProperty("fast").isPresent
+            isMinifyEnabled = fast
+            isShrinkResources = fast
+            isDebuggable = !fast
+            if (fast) {
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            }
             applicationIdSuffix = ".debug"
         }
     }

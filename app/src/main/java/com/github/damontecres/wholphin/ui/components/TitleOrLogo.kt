@@ -87,6 +87,8 @@ fun TitleOrLogo(
     )
 }
 
+private const val LOGO_MAX_HEIGHT = 240
+
 @Composable
 fun rememberLogoUrl(item: BaseItem?): String? {
     val imageUrlService = LocalImageUrlService.current
@@ -98,10 +100,17 @@ fun rememberLogoUrl(item: BaseItem?): String? {
             imageUrlService.getItemImageUrl(
                 itemId = item.data.seriesId!!,
                 imageType = ImageType.LOGO,
+                // Fork: not at its original size, see FORK_NOTES.md
+                maxHeight = LOGO_MAX_HEIGHT,
                 tag = item.data.parentLogoImageTag.takeIf { item.data.parentLogoItemId == item.data.seriesId },
             )
         } else if (ImageType.LOGO in item?.data?.imageTags.orEmpty()) {
-            imageUrlService.getItemImageUrl(item, ImageType.LOGO)
+            imageUrlService.getItemImageUrl(
+                itemId = item!!.id,
+                imageType = ImageType.LOGO,
+                maxHeight = LOGO_MAX_HEIGHT,
+                tag = item.data.imageTags?.get(ImageType.LOGO),
+            )
         } else {
             null
         }
