@@ -52,6 +52,7 @@ import java.io.File
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Handles any changes needed when the app in upgraded on the device such as setting new preferences
@@ -499,6 +500,19 @@ class AppUpgradeHandler
                 appPreferences.updateData {
                     it.updateInterfacePreferences {
                         showServerSplashscreen = AppPreference.ShowServerSplashscreen.defaultValue
+                    }
+                }
+            }
+
+            // Fork: up to 1.1.2-97, skip forward was 30 seconds by default
+            if (previous.isEqualOrBefore(Version.fromString("1.1.2-97-g0"))) {
+                appPreferences.updateData {
+                    if (it.playbackPreferences.skipForwardMs == 30.seconds.inWholeMilliseconds) {
+                        it.updatePlaybackPreferences {
+                            skipForwardMs = AppPreference.SkipForward.defaultValue.seconds.inWholeMilliseconds
+                        }
+                    } else {
+                        it
                     }
                 }
             }

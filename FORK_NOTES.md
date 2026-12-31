@@ -79,6 +79,13 @@ Keys: 1 next episodes (only in shows), 2/3 previous/next chapter, 4 subtitles at
 | `ui/playback/overlay/PlaybackControls.kt` | Without the skip back/forward buttons. Subtitles button only if there are any, audio button only if there is more than one track (`LocalTrackButtons`, set in `PlaybackPage.kt`) |
 | `ui/playback/PlaybackKeyHandler.kt`, `ui/playback/PlaybackPage.kt` | OK pauses and shows the controls (`showControlsOnPause`), or resumes if paused with the controls hidden. The "one click pause" setting now only matters for music |
 
+### Skip forward
+
+| File | Why |
+|---|---|
+| `preferences/AppPreference.kt` | Skips forward 10 seconds by default instead of 30, the same as back |
+| `services/AppUpgradeHandler.kt` | Changes it on installs up to 1.1.2-97 that still had the old default |
+
 ### One card per show
 
 | File | Why |
