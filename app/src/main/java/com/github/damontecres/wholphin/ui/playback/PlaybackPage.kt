@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -76,7 +77,12 @@ import com.github.damontecres.wholphin.preferences.DpadSeekMode
 import com.github.damontecres.wholphin.preferences.PlayerBackend
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.preferences.skipBackOnResume
+import com.github.damontecres.wholphin.shortcuts.LocalTrackButtons
 import com.github.damontecres.wholphin.shortcuts.PlayerNumberKeys
+import com.github.damontecres.wholphin.shortcuts.ShortcutGuide
+import com.github.damontecres.wholphin.shortcuts.SubtitleOffset
+import com.github.damontecres.wholphin.shortcuts.TimeLeftBanner
+import com.github.damontecres.wholphin.shortcuts.TrackButtons
 import com.github.damontecres.wholphin.ui.AppColors
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.LocalImageUrlService
@@ -190,6 +196,8 @@ fun PlaybackPageContent(
     LaunchedEffect(state.currentPlayback?.subtitleDelay) {
         (player as? MpvPlayer)?.subtitleDelay =
             state.currentPlayback?.subtitleDelay ?: Duration.ZERO
+        // Fork: subtitle delay for ExoPlayer too, see FORK_NOTES.md
+        SubtitleOffset.delay = state.currentPlayback?.subtitleDelay ?: Duration.ZERO
     }
 
     val presentationState = rememberPresentationState(player, false)
@@ -249,12 +257,15 @@ fun PlaybackPageContent(
     // Fork: number key shortcuts, see FORK_NOTES.md
     val context = LocalContext.current
     val numberKeys =
-        remember(viewModel) {
+        remember(viewModel, player) {
             PlayerNumberKeys(
                 context = context,
+                player = player,
                 getCurrentPlayback = { viewModel.state.value.currentPlayback },
-                getSubtitleStreams = { viewModel.state.value.currentMediaInfo.subtitleStreams },
+                getMediaInfo = { viewModel.state.value.currentMediaInfo },
                 changeSubtitleStream = { viewModel.changeSubtitleStream(it) },
+                changeAudioStream = { viewModel.changeAudioStream(it) },
+                changeSubtitleDelay = { viewModel.updateSubtitleDelay(it) },
             )
         }
     val keyHandler =
@@ -271,7 +282,9 @@ fun PlaybackPageContent(
                 clearSkipIndicator = { skipIndicatorDuration = 0 },
                 skipBackOnResume = preferences.appPreferences.playbackPreferences.skipBackOnResume,
                 onInteraction = viewModel::reportInteraction,
-                oneClickPause = preferences.appPreferences.playbackPreferences.oneClickPause,
+                // Fork: OK always pauses and shows the controls, see FORK_NOTES.md
+                oneClickPause = true,
+                showControlsOnPause = true,
                 onStop = {
                     player.stop()
                     viewModel.navigationManager.goBack()
@@ -351,7 +364,9 @@ fun PlaybackPageContent(
 
     Box(
         modifier
-            .background(if (state.nextUp == null) Color.Black else MaterialTheme.colorScheme.background),
+            .background(if (state.nextUp == null) Color.Black else MaterialTheme.colorScheme.background)
+            // Fork: number key shortcuts, see FORK_NOTES.md
+            .onPreviewKeyEvent { numberKeys.onKeyEvent(it) },
     ) {
         val playerSize by animateFloatAsState(if (state.nextUp == null) 1f else .6f)
         Box(
@@ -359,8 +374,7 @@ fun PlaybackPageContent(
                 Modifier
                     .fillMaxSize(playerSize)
                     .align(Alignment.TopCenter)
-                    // Fork: number key shortcuts, see FORK_NOTES.md
-                    .onKeyEvent { numberKeys.onKeyEvent(it) || keyHandler.onKeyEvent(it) }
+                    .onKeyEvent { keyHandler.onKeyEvent(it) }
                     .focusRequester(focusRequester)
                     .focusable(),
         ) {
@@ -484,36 +498,45 @@ fun PlaybackPageContent(
 
             // The playback controls
 
-            PlaybackOverlay(
-                modifier =
-                    Modifier
-                        .padding(WindowInsets.systemBars.asPaddingValues())
-                        .fillMaxSize()
-                        .background(Color.Transparent),
-                item = state.currentPlayback?.item,
-                player = player,
-                controllerViewState = controllerViewState,
-                showPlay = playPauseState.showPlay,
-                previousEnabled = true,
-                nextEnabled = state.hasNext,
-                seekEnabled = true,
-                seekForward = preferences.appPreferences.playbackPreferences.skipForwardMs.milliseconds,
-                seekBack = preferences.appPreferences.playbackPreferences.skipBackMs.milliseconds,
-                skipBackOnResume = preferences.appPreferences.playbackPreferences.skipBackOnResume,
-                onPlaybackActionClick = onPlaybackActionClick,
-                onClickPlaybackDialogType = { playbackDialog = it },
-                onSeekBarChange = seekBarState::onValueChange,
-                showDebugInfo = showDebugInfo,
-                currentPlayback = state.currentPlayback,
-                chapters = state.currentMediaInfo.chapters,
-                trickplayInfo = state.currentMediaInfo.trickPlayInfo,
-                trickplayUrlFor = viewModel::getTrickplayUrl,
-                queue = remember(state.playlistIndex, state.playlist) { state.upcomingItems },
-                onClickPlaylist = viewModel::playItemInPlaylist,
-                currentSegment = state.currentSegment?.segment,
-                showClock = preferences.appPreferences.interfacePreferences.showClock,
-                analyticsState = state.analyticsState,
-            )
+            // Fork: only the track buttons with something to choose, see FORK_NOTES.md
+            CompositionLocalProvider(
+                LocalTrackButtons provides
+                    TrackButtons(
+                        subtitles = state.currentMediaInfo.subtitleStreams.isNotEmpty(),
+                        audio = state.currentMediaInfo.audioStreams.size > 1,
+                    ),
+            ) {
+                PlaybackOverlay(
+                    modifier =
+                        Modifier
+                            .padding(WindowInsets.systemBars.asPaddingValues())
+                            .fillMaxSize()
+                            .background(Color.Transparent),
+                    item = state.currentPlayback?.item,
+                    player = player,
+                    controllerViewState = controllerViewState,
+                    showPlay = playPauseState.showPlay,
+                    previousEnabled = true,
+                    nextEnabled = state.hasNext,
+                    seekEnabled = true,
+                    seekForward = preferences.appPreferences.playbackPreferences.skipForwardMs.milliseconds,
+                    seekBack = preferences.appPreferences.playbackPreferences.skipBackMs.milliseconds,
+                    skipBackOnResume = preferences.appPreferences.playbackPreferences.skipBackOnResume,
+                    onPlaybackActionClick = onPlaybackActionClick,
+                    onClickPlaybackDialogType = { playbackDialog = it },
+                    onSeekBarChange = seekBarState::onValueChange,
+                    showDebugInfo = showDebugInfo,
+                    currentPlayback = state.currentPlayback,
+                    chapters = state.currentMediaInfo.chapters,
+                    trickplayInfo = state.currentMediaInfo.trickPlayInfo,
+                    trickplayUrlFor = viewModel::getTrickplayUrl,
+                    queue = remember(state.playlistIndex, state.playlist) { state.upcomingItems },
+                    onClickPlaylist = viewModel::playItemInPlaylist,
+                    currentSegment = state.currentSegment?.segment,
+                    showClock = preferences.appPreferences.interfacePreferences.showClock,
+                    analyticsState = state.analyticsState,
+                )
+            }
 
             var subtitleStyleAppliedForHdr by remember { mutableStateOf(state.currentMediaInfo.videoStream?.hdr == true) }
             val subtitleSettings =
@@ -713,6 +736,10 @@ fun PlaybackPageContent(
                 )
             }
         }
+
+        // Fork: number key shortcuts, see FORK_NOTES.md
+        TimeLeftBanner(numberKeys.timeLeftVisible, player, numberKeys::hideTimeLeft, Modifier.align(Alignment.TopCenter))
+        ShortcutGuide(numberKeys.guideVisible, Modifier.align(Alignment.Center))
     }
 
     if (subtitleSearchState.status != SubtitleSearchStatus.Inactive) {
@@ -798,7 +825,8 @@ fun PlaybackPageContent(
             },
             onPlaybackActionClick = onPlaybackActionClick,
             onChangeSubtitleDelay = { viewModel.updateSubtitleDelay(it) },
-            enableSubtitleDelay = player is MpvPlayer,
+            // Fork: also with ExoPlayer, see FORK_NOTES.md
+            enableSubtitleDelay = true,
             enableVideoScale = player !is MpvPlayer,
         )
     }

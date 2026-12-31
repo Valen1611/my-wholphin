@@ -67,6 +67,7 @@ import androidx.tv.material3.Text
 import androidx.tv.material3.surfaceColorAtElevation
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.preferences.AppThemeColors
+import com.github.damontecres.wholphin.shortcuts.LocalTrackButtons
 import com.github.damontecres.wholphin.ui.AppColors
 import com.github.damontecres.wholphin.ui.FontAwesome
 import com.github.damontecres.wholphin.ui.PreviewTvSpec
@@ -79,7 +80,6 @@ import com.github.damontecres.wholphin.ui.indexOfFirstOrNull
 import com.github.damontecres.wholphin.ui.playback.ControllerViewState
 import com.github.damontecres.wholphin.ui.playback.PlaybackDialogType
 import com.github.damontecres.wholphin.ui.seekBack
-import com.github.damontecres.wholphin.ui.seekForward
 import com.github.damontecres.wholphin.ui.skipStringRes
 import com.github.damontecres.wholphin.ui.theme.LocalTheme
 import com.github.damontecres.wholphin.ui.theme.WholphinTheme
@@ -369,28 +369,34 @@ fun RightPlaybackButtons(
         modifier = modifier.focusGroup(),
         horizontalArrangement = Arrangement.spacedBy(buttonSpacing),
     ) {
+        // Fork: only the buttons with something to choose, see FORK_NOTES.md
+        val buttons = LocalTrackButtons.current
         // Captions
-        PlaybackButton(
-            enabled = true,
-            iconRes = R.drawable.captions_svgrepo_com,
-            onClick = {
-                onControllerInteraction.invoke()
-                onClickPlaybackDialogType.invoke(PlaybackDialogType.CAPTIONS)
-            },
-            onControllerInteraction = onControllerInteraction,
-            modifier = Modifier,
-        )
+        if (buttons.subtitles) {
+            PlaybackButton(
+                enabled = true,
+                iconRes = R.drawable.captions_svgrepo_com,
+                onClick = {
+                    onControllerInteraction.invoke()
+                    onClickPlaybackDialogType.invoke(PlaybackDialogType.CAPTIONS)
+                },
+                onControllerInteraction = onControllerInteraction,
+                modifier = Modifier,
+            )
+        }
         // Audio
-        PlaybackFaButton(
-            enabled = true,
-            iconRes = R.string.fa_volume_high,
-            onClick = {
-                onControllerInteraction.invoke()
-                onClickPlaybackDialogType.invoke(PlaybackDialogType.AUDIO)
-            },
-            onControllerInteraction = onControllerInteraction,
-            modifier = Modifier,
-        )
+        if (buttons.audio) {
+            PlaybackFaButton(
+                enabled = true,
+                iconRes = R.string.fa_volume_high,
+                onClick = {
+                    onControllerInteraction.invoke()
+                    onClickPlaybackDialogType.invoke(PlaybackDialogType.AUDIO)
+                },
+                onControllerInteraction = onControllerInteraction,
+                modifier = Modifier,
+            )
+        }
     }
 }
 
@@ -423,14 +429,7 @@ fun PlaybackButtons(
                 enabled = previousEnabled,
                 onControllerInteraction = onControllerInteraction,
             )
-            PlaybackButton(
-                iconRes = R.drawable.baseline_fast_rewind_24,
-                onClick = {
-                    onControllerInteraction.invoke()
-                    player.seekBack(seekBack)
-                },
-                onControllerInteraction = onControllerInteraction,
-            )
+            // Fork: no skip back/forward buttons, left/right on the remote do it. See FORK_NOTES.md
             PlaybackButton(
                 modifier = Modifier.focusRequester(initialFocusRequester),
                 iconRes = if (showPlay) R.drawable.baseline_play_arrow_24 else R.drawable.baseline_pause_24,
@@ -444,14 +443,6 @@ fun PlaybackButtons(
                     } else {
                         player.pause()
                     }
-                },
-                onControllerInteraction = onControllerInteraction,
-            )
-            PlaybackButton(
-                iconRes = R.drawable.baseline_fast_forward_24,
-                onClick = {
-                    onControllerInteraction.invoke()
-                    player.seekForward(seekForward)
                 },
                 onControllerInteraction = onControllerInteraction,
             )

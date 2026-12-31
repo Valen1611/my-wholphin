@@ -35,6 +35,8 @@ class PlaybackKeyHandler(
     private val dpadSeekMode: DpadSeekMode,
     private val onSeekToNext: () -> Unit,
     private val onPSeekToPrevious: () -> Unit,
+    // Fork: with oneClickPause, also show the controls when it pauses. See FORK_NOTES.md
+    private val showControlsOnPause: Boolean = false,
 ) {
     private var leftHandledByRepeat = false
     private var rightHandledByRepeat = false
@@ -68,6 +70,7 @@ class PlaybackKeyHandler(
                             player.seekBack(it)
                         }
                     }
+                    if (showControlsOnPause && !player.playWhenReady) controllerViewState.showControls()
                 } else {
                     controllerViewState.showControls()
                 }

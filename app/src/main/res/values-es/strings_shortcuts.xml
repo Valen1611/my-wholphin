@@ -4,4 +4,25 @@
     <string name="keys_subtitles_on">Subtítulos: %1$s</string>
     <string name="keys_subtitles_off">Subtítulos desactivados</string>
     <string name="keys_no_subtitles">No hay subtítulos disponibles</string>
+    <string name="keys_time_left">Quedan %1$s</string>
+    <string name="keys_time_left_unknown">No se sabe cuánto queda</string>
+    <string name="keys_no_chapters">No hay capítulos disponibles</string>
+    <string name="keys_last_chapter">Este es el último capítulo</string>
+    <string name="keys_chapter">Capítulo %1$d</string>
+    <string name="keys_subtitles_earlier">Subtítulos %1$s s antes</string>
+    <string name="keys_subtitles_later">Subtítulos %1$s s después</string>
+    <string name="keys_subtitles_in_time">Subtítulos en su tiempo original</string>
+    <string name="keys_audio">Audio: %1$s</string>
+    <string name="keys_no_other_audio">No hay otra pista de audio disponible</string>
+    <string name="keys_guide_title">Atajos</string>
+    <string name="keys_guide_close">Presioná 0 o Atrás para cerrar</string>
+    <string name="keys_guide_time_left">Tiempo restante</string>
+    <string name="keys_guide_previous_chapter">Capítulo anterior</string>
+    <string name="keys_guide_next_chapter">Capítulo siguiente</string>
+    <string name="keys_guide_subtitles_reset">Restablecer tiempo de subtítulos</string>
+    <string name="keys_guide_subtitles_earlier">Adelantar subtítulos</string>
+    <string name="keys_guide_subtitles_later">Atrasar subtítulos</string>
+    <string name="keys_guide_audio">Pista de audio</string>
+    <string name="keys_guide_subtitles">Subtítulos</string>
+    <string name="keys_guide_guide">Esta guía</string>
 </resources>

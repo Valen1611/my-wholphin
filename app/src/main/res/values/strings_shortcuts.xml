@@ -4,4 +4,25 @@
     <string name="keys_subtitles_on">Subtitles: %1$s</string>
     <string name="keys_subtitles_off">Subtitles off</string>
     <string name="keys_no_subtitles">No subtitles available</string>
+    <string name="keys_time_left">%1$s left</string>
+    <string name="keys_time_left_unknown">The time left isn\'t known</string>
+    <string name="keys_no_chapters">No chapters available</string>
+    <string name="keys_last_chapter">This is the last chapter</string>
+    <string name="keys_chapter">Chapter %1$d</string>
+    <string name="keys_subtitles_earlier">Subtitles %1$s s earlier</string>
+    <string name="keys_subtitles_later">Subtitles %1$s s later</string>
+    <string name="keys_subtitles_in_time">Subtitles at their original time</string>
+    <string name="keys_audio">Audio: %1$s</string>
+    <string name="keys_no_other_audio">No other audio track available</string>
+    <string name="keys_guide_title">Shortcuts</string>
+    <string name="keys_guide_close">Press 0 or Back to close</string>
+    <string name="keys_guide_time_left">Time left</string>
+    <string name="keys_guide_previous_chapter">Previous chapter</string>
+    <string name="keys_guide_next_chapter">Next chapter</string>
+    <string name="keys_guide_subtitles_reset">Reset subtitle timing</string>
+    <string name="keys_guide_subtitles_earlier">Subtitles earlier</string>
+    <string name="keys_guide_subtitles_later">Subtitles later</string>
+    <string name="keys_guide_audio">Audio track</string>
+    <string name="keys_guide_subtitles">Subtitles</string>
+    <string name="keys_guide_guide">This guide</string>
 </resources>

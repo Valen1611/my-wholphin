@@ -65,7 +65,18 @@ file touched is listed below with the reason.
 
 | File | Why |
 |---|---|
-| `ui/playback/PlaybackPage.kt` | Hook: `PlayerNumberKeys` sees key events before the playback key handler (9: subtitles on/off) |
+| `ui/playback/PlaybackPage.kt` | Hooks: `PlayerNumberKeys` sees key events first, `TimeLeftBanner` (key 1), `ShortcutGuide` (key 0), and the subtitle delay is passed to `SubtitleOffset` and always offered in the settings menu |
+| `services/PlayerFactory.kt` | `SubtitleOffsetRenderersFactory`: subtitle delay for ExoPlayer. Upstream only has it for MPV |
+
+Keys: 1 time left, 2/3 previous/next chapter, 4 subtitles at their original time, 5/6 subtitles 0.25 s earlier/later, 8 next audio track, 9 next subtitles
+(Spanish, English, off), 0 guide (pauses the video while it is open). They are defined in `PlayerNumberKeys.Shortcut`, which the guide is drawn from.
+
+### Simpler player
+
+| File | Why |
+|---|---|
+| `ui/playback/overlay/PlaybackControls.kt` | Without the skip back/forward buttons. Subtitles button only if there are any, audio button only if there is more than one track (`LocalTrackButtons`, set in `PlaybackPage.kt`) |
+| `ui/playback/PlaybackKeyHandler.kt`, `ui/playback/PlaybackPage.kt` | OK pauses and shows the controls (`showControlsOnPause`), or resumes if paused with the controls hidden. The "one click pause" setting now only matters for music |
 
 ### One card per show
 
