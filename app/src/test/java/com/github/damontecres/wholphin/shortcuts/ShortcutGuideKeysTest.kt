@@ -2,9 +2,11 @@ package com.github.damontecres.wholphin.shortcuts
 
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.media3.common.Player
+import com.github.damontecres.wholphin.ui.playback.ControllerViewState
 import com.github.damontecres.wholphin.ui.playback.CurrentMediaInfo
 import io.mockk.every
 import io.mockk.mockk
+import org.jellyfin.sdk.model.api.BaseItemKind
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,15 +26,20 @@ class ShortcutGuideKeysTest {
             every { play() } answers { playing = true }
             every { pause() } answers { playing = false }
         }
+    private val controls = ControllerViewState(5000, true)
+    private var itemType = BaseItemKind.EPISODE
+    private var hasNext = true
     private val keys =
         PlayerNumberKeys(
             context = RuntimeEnvironment.getApplication(),
             player = player,
-            getCurrentPlayback = { null },
+            getCurrentPlayback = { mockk { every { item.type } returns itemType } },
             getMediaInfo = { CurrentMediaInfo.EMPTY },
             changeSubtitleStream = {},
             changeAudioStream = {},
             changeSubtitleDelay = {},
+            controls = controls,
+            hasNext = { hasNext },
         )
 
     private fun press(keyCode: Int): Boolean =
@@ -42,7 +49,7 @@ class ShortcutGuideKeysTest {
 
     @Test
     fun `pauses while open, and goes on when closed`() {
-        listOf(AndroidKeyEvent.KEYCODE_0, AndroidKeyEvent.KEYCODE_BACK, AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_9)
+        listOf(AndroidKeyEvent.KEYCODE_0, AndroidKeyEvent.KEYCODE_BACK, AndroidKeyEvent.KEYCODE_DPAD_CENTER, AndroidKeyEvent.KEYCODE_2)
             .forEach { close ->
                 assertTrue(press(AndroidKeyEvent.KEYCODE_0))
                 assertTrue(keys.guideVisible)
@@ -59,6 +66,27 @@ class ShortcutGuideKeysTest {
         press(AndroidKeyEvent.KEYCODE_0)
         press(AndroidKeyEvent.KEYCODE_BACK)
         assertFalse(playing)
+    }
+
+    @Test
+    fun `1 opens the queue and closes it`() {
+        press(AndroidKeyEvent.KEYCODE_1)
+        assertTrue(controls.controlsVisible && controls.queueRequest > 0)
+        press(AndroidKeyEvent.KEYCODE_1)
+        assertFalse(controls.controlsVisible || controls.queueRequest > 0)
+    }
+
+    @Test
+    fun `1 does nothing in a movie or the last episode`() {
+        assertTrue(PlayerNumberKeys.Shortcut.QUEUE in keys.available)
+        itemType = BaseItemKind.MOVIE
+        press(AndroidKeyEvent.KEYCODE_1)
+        assertFalse(controls.controlsVisible)
+        assertFalse(PlayerNumberKeys.Shortcut.QUEUE in keys.available)
+        itemType = BaseItemKind.EPISODE
+        hasNext = false
+        press(AndroidKeyEvent.KEYCODE_1)
+        assertFalse(controls.controlsVisible)
     }
 
     @Test

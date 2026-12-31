@@ -65,10 +65,11 @@ file touched is listed below with the reason.
 
 | File | Why |
 |---|---|
-| `ui/playback/PlaybackPage.kt` | Hooks: `PlayerNumberKeys` sees key events first, `TimeLeftBanner` (key 1), `ShortcutGuide` (key 0), and the subtitle delay is passed to `SubtitleOffset` and always offered in the settings menu |
+| `ui/playback/PlaybackPage.kt` | Hooks: `PlayerNumberKeys` sees key events first, `TimeLeftBanner` (key 7), `ShortcutGuide` (key 0), and the subtitle delay is passed to `SubtitleOffset` and always offered in the settings menu |
+| `ui/playback/ControllerViewState.kt`, `ui/playback/overlay/PlaybackOverlay.kt` | `showQueue()` opens the controls at the queue (key 1) |
 | `services/PlayerFactory.kt` | `SubtitleOffsetRenderersFactory`: subtitle delay for ExoPlayer. Upstream only has it for MPV |
 
-Keys: 1 time left, 2/3 previous/next chapter, 4 subtitles at their original time, 5/6 subtitles 0.25 s earlier/later, 8 next audio track, 9 next subtitles
+Keys: 1 next episodes (only in shows), 2/3 previous/next chapter, 4 subtitles at their original time, 5/6 subtitles 0.25 s earlier/later, 7 time left, 8 next audio track, 9 next subtitles
 (Spanish, English, off), 0 guide (pauses the video while it is open). They are defined in `PlayerNumberKeys.Shortcut`, which the guide is drawn from.
 
 ### Simpler player

@@ -2,6 +2,7 @@ package com.github.damontecres.wholphin.ui.playback
 
 import androidx.annotation.IntRange
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.FlowPreview
@@ -24,6 +25,15 @@ class ControllerViewState internal constructor(
     private var _controlsVisible by mutableStateOf(false)
     val controlsVisible get() = _controlsVisible
 
+    // Fork: over 0 if the controls were opened at the queue, see FORK_NOTES.md
+    var queueRequest by mutableIntStateOf(0)
+        private set
+
+    fun showQueue() {
+        queueRequest++
+        showControls()
+    }
+
     fun showControls(milliseconds: Long = hideMilliseconds) {
         if (controlsEnabled) {
             _controlsVisible = true
@@ -33,6 +43,7 @@ class ControllerViewState internal constructor(
 
     fun hideControls() {
         _controlsVisible = false
+        queueRequest = 0
     }
 
     fun pulseControls(milliseconds: Long = hideMilliseconds) {
@@ -45,7 +56,7 @@ class ControllerViewState internal constructor(
             .consumeAsFlow()
             .debounce { it }
             .collect {
-                _controlsVisible = false
+                hideControls()
             }
     }
 }

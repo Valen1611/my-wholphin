@@ -25,4 +25,6 @@
     <string name="keys_guide_audio">Audio track</string>
     <string name="keys_guide_subtitles">Subtitles</string>
     <string name="keys_guide_guide">This guide</string>
+    <string name="keys_guide_queue">Next episodes</string>
+    <string name="keys_queue_empty">There are no more episodes</string>
 </resources>

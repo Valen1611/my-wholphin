@@ -257,7 +257,7 @@ fun PlaybackPageContent(
     // Fork: number key shortcuts, see FORK_NOTES.md
     val context = LocalContext.current
     val numberKeys =
-        remember(viewModel, player) {
+        remember(viewModel, player, controllerViewState) {
             PlayerNumberKeys(
                 context = context,
                 player = player,
@@ -266,6 +266,8 @@ fun PlaybackPageContent(
                 changeSubtitleStream = { viewModel.changeSubtitleStream(it) },
                 changeAudioStream = { viewModel.changeAudioStream(it) },
                 changeSubtitleDelay = { viewModel.updateSubtitleDelay(it) },
+                controls = controllerViewState,
+                hasNext = { viewModel.state.value.hasNext },
             )
         }
     val keyHandler =
@@ -739,7 +741,7 @@ fun PlaybackPageContent(
 
         // Fork: number key shortcuts, see FORK_NOTES.md
         TimeLeftBanner(numberKeys.timeLeftVisible, player, numberKeys::hideTimeLeft, Modifier.align(Alignment.TopCenter))
-        ShortcutGuide(numberKeys.guideVisible, Modifier.align(Alignment.Center))
+        ShortcutGuide(numberKeys.guideVisible, numberKeys.available, Modifier.align(Alignment.Center))
     }
 
     if (subtitleSearchState.status != SubtitleSearchStatus.Inactive) {

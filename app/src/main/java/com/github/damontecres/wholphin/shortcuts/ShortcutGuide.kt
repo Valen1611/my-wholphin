@@ -41,6 +41,7 @@ private val KEYPAD =
 @Composable
 fun ShortcutGuide(
     visible: Boolean,
+    shortcuts: List<Shortcut>,
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
@@ -59,7 +60,7 @@ fun ShortcutGuide(
             )
             KEYPAD.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { RemoteKey(it) }
+                    row.forEach { number -> RemoteKey(number, shortcuts.firstOrNull { it.number == number }) }
                 }
             }
             Text(
@@ -72,13 +73,15 @@ fun ShortcutGuide(
 }
 
 @Composable
-private fun RemoteKey(number: Int?) {
+private fun RemoteKey(
+    number: Int?,
+    shortcut: Shortcut?,
+) {
     val size = Modifier.size(width = 132.dp, height = 76.dp)
     if (number == null) {
         Spacer(size)
         return
     }
-    val shortcut = Shortcut.entries.firstOrNull { it.number == number }
     // Keys that do nothing are there, but dimmed
     val color = Color.White.copy(alpha = if (shortcut != null) 1f else .25f)
     Box(
@@ -112,6 +115,6 @@ private fun RemoteKey(number: Int?) {
 @Composable
 private fun ShortcutGuidePreview() {
     WholphinTheme {
-        ShortcutGuide(visible = true)
+        ShortcutGuide(visible = true, shortcuts = Shortcut.entries)
     }
 }

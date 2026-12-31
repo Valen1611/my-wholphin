@@ -25,4 +25,6 @@
     <string name="keys_guide_audio">Pista de audio</string>
     <string name="keys_guide_subtitles">Subtítulos</string>
     <string name="keys_guide_guide">Esta guía</string>
+    <string name="keys_guide_queue">Próximos episodios</string>
+    <string name="keys_queue_empty">No hay más episodios</string>
 </resources>

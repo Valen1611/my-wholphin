@@ -14,10 +14,12 @@ import androidx.compose.ui.input.key.type
 import androidx.media3.common.Player
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.TrackIndex
+import com.github.damontecres.wholphin.ui.playback.ControllerViewState
 import com.github.damontecres.wholphin.ui.playback.CurrentMediaInfo
 import com.github.damontecres.wholphin.ui.playback.CurrentPlayback
 import com.github.damontecres.wholphin.ui.playback.isBackKey
 import com.github.damontecres.wholphin.ui.playback.isEnterKey
+import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.MediaStreamType
 import timber.log.Timber
 import java.util.Locale
@@ -39,17 +41,20 @@ class PlayerNumberKeys(
     private val changeSubtitleStream: (Int) -> Unit,
     private val changeAudioStream: (Int) -> Unit,
     private val changeSubtitleDelay: (Duration) -> Unit,
+    private val controls: ControllerViewState,
+    private val hasNext: () -> Boolean,
 ) {
     enum class Shortcut(
         val number: Int,
         @param:StringRes val label: Int,
     ) {
-        TIME_LEFT(1, R.string.keys_guide_time_left),
+        QUEUE(1, R.string.keys_guide_queue),
         PREVIOUS_CHAPTER(2, R.string.keys_guide_previous_chapter),
         NEXT_CHAPTER(3, R.string.keys_guide_next_chapter),
         SUBTITLES_RESET(4, R.string.keys_guide_subtitles_reset),
         SUBTITLES_EARLIER(5, R.string.keys_guide_subtitles_earlier),
         SUBTITLES_LATER(6, R.string.keys_guide_subtitles_later),
+        TIME_LEFT(7, R.string.keys_guide_time_left),
         AUDIO(8, R.string.keys_guide_audio),
         SUBTITLES(9, R.string.keys_guide_subtitles),
         GUIDE(0, R.string.keys_guide_guide),
@@ -58,6 +63,12 @@ class PlayerNumberKeys(
     /** Whether [ShortcutGuide] is on screen */
     var guideVisible by mutableStateOf(false)
         private set
+
+    private val isShow get() = getCurrentPlayback()?.item?.type == BaseItemKind.EPISODE
+
+    /** Those that do something in what is playing: there is no queue in a movie */
+    val available: List<Shortcut>
+        get() = Shortcut.entries.filter { it != Shortcut.QUEUE || isShow }
 
     /** Whether [TimeLeftBanner] is on screen */
     var timeLeftVisible by mutableStateOf(false)
@@ -97,6 +108,7 @@ class PlayerNumberKeys(
 
     private fun run(shortcut: Shortcut) {
         when (shortcut) {
+            Shortcut.QUEUE -> showQueue()
             Shortcut.TIME_LEFT -> showTimeLeft()
             Shortcut.PREVIOUS_CHAPTER -> changeChapter(next = false)
             Shortcut.NEXT_CHAPTER -> changeChapter(next = true)
@@ -106,6 +118,16 @@ class PlayerNumberKeys(
             Shortcut.AUDIO -> nextAudio()
             Shortcut.SUBTITLES -> nextSubtitles()
             Shortcut.GUIDE -> {}
+        }
+    }
+
+    /** The next episodes, the same row as going down in the controls */
+    private fun showQueue() {
+        when {
+            !isShow -> {}
+            !hasNext() -> toast(context.getString(R.string.keys_queue_empty))
+            controls.controlsVisible && controls.queueRequest > 0 -> controls.hideControls()
+            else -> controls.showQueue()
         }
     }
 

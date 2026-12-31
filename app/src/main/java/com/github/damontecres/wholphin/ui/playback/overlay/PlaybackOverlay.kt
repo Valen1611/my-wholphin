@@ -113,8 +113,15 @@ fun PlaybackOverlay(
 
     // This will be calculated after composition
     var controllerHeight by remember { mutableStateOf(0.dp) }
-    var state by remember(controllerViewState.controlsVisible) {
-        mutableStateOf(if (controllerViewState.controlsVisible) OverlayViewState.CONTROLLER else OverlayViewState.HIDDEN)
+    // Fork: can also open at the queue, see FORK_NOTES.md
+    var state by remember(controllerViewState.controlsVisible, controllerViewState.queueRequest) {
+        mutableStateOf(
+            when {
+                !controllerViewState.controlsVisible -> OverlayViewState.HIDDEN
+                controllerViewState.queueRequest > 0 && nextEnabled -> OverlayViewState.QUEUE
+                else -> OverlayViewState.CONTROLLER
+            },
+        )
     }
     val onChangeState = { newState: OverlayViewState ->
         state = newState
