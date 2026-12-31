@@ -15,7 +15,7 @@ file touched is listed below with the reason.
 | `app/src/main/res/values*/strings_recommendations.xml` | Strings for the dynamic home (prefixed `rec_`) |
 | `app/src/main/java/.../wholphin/wakeonlan/` | Wake-on-LAN |
 | `app/src/main/res/values*/strings_wakeonlan.xml` | Strings for Wake-on-LAN (prefixed `wol_`) |
-| `app/src/main/java/.../wholphin/shortcuts/` | Number key shortcuts in the player |
+| `app/src/main/java/.../wholphin/shortcuts/` | Number key shortcuts, in the player and in the pages with the side menu |
 | `app/src/main/res/values*/strings_shortcuts.xml` | Strings for the shortcuts (prefixed `keys_`) |
 | `app/src/main/java/.../wholphin/poweroff/` | "Turn off PC" |
 | `app/src/main/res/values*/strings_poweroff.xml` | Strings for "Turn off PC" (prefixed `off_`) |
@@ -67,9 +67,13 @@ file touched is listed below with the reason.
 |---|---|
 | `ui/playback/PlaybackPage.kt` | Hooks: `PlayerNumberKeys` sees key events first, `TimeLeftBanner` (key 7), `ShortcutGuide` (key 0), and the subtitle delay is passed to `SubtitleOffset` and always offered in the settings menu |
 | `ui/playback/ControllerViewState.kt`, `ui/playback/overlay/PlaybackOverlay.kt` | `showQueue()` opens the controls at the queue (key 1) |
+| `ui/nav/ApplicationContent.kt` | Hook: `NavigationKeys` and its `ShortcutGuide`, in every page that isn't full screen |
 | `services/PlayerFactory.kt` | `SubtitleOffsetRenderersFactory`: subtitle delay for ExoPlayer. Upstream only has it for MPV |
 
-Keys: 1 next episodes (only in shows), 2/3 previous/next chapter, 4 subtitles at their original time, 5/6 subtitles 0.25 s earlier/later, 7 time left, 8 next audio track, 9 next subtitles
+In the pages with the side menu: 1 home, 2 movies, 3 shows, 4 documentaries, 5 photos, 0 guide. Libraries are found by type and
+name (`NavigationKeys.findLibrary`). Keys that a text field uses are left alone.
+
+In the player: 1 next episodes (only in shows), 2/3 previous/next chapter, 4 subtitles at their original time, 5/6 subtitles 0.25 s earlier/later, 7 time left, 8 next audio track, 9 next subtitles
 (Spanish, English, off), 0 guide (pauses the video while it is open). They are defined in `PlayerNumberKeys.Shortcut`, which the guide is drawn from.
 
 ### Simpler player

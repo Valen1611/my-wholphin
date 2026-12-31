@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.github.damontecres.wholphin.R
-import com.github.damontecres.wholphin.shortcuts.PlayerNumberKeys.Shortcut
 import com.github.damontecres.wholphin.ui.PreviewTvSpec
 import com.github.damontecres.wholphin.ui.theme.WholphinTheme
 
@@ -36,12 +35,14 @@ private val KEYPAD =
     )
 
 /**
- * Fork: what each number key does in the player, laid out like the remote. See FORK_NOTES.md
+ * Fork: what each number key does, laid out like the remote. See FORK_NOTES.md
+ *
+ * @param shortcuts what each number does. The others are dimmed.
  */
 @Composable
 fun ShortcutGuide(
     visible: Boolean,
-    shortcuts: List<Shortcut>,
+    shortcuts: Map<Int, String>,
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
@@ -60,7 +61,7 @@ fun ShortcutGuide(
             )
             KEYPAD.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { number -> RemoteKey(number, shortcuts.firstOrNull { it.number == number }) }
+                    row.forEach { number -> RemoteKey(number, shortcuts[number]) }
                 }
             }
             Text(
@@ -75,7 +76,7 @@ fun ShortcutGuide(
 @Composable
 private fun RemoteKey(
     number: Int?,
-    shortcut: Shortcut?,
+    shortcut: String?,
 ) {
     val size = Modifier.size(width = 132.dp, height = 76.dp)
     if (number == null) {
@@ -99,7 +100,7 @@ private fun RemoteKey(
             )
             shortcut?.let {
                 Text(
-                    text = stringResource(it.label),
+                    text = it,
                     style = MaterialTheme.typography.labelMedium,
                     color = color,
                     textAlign = TextAlign.Center,
@@ -115,6 +116,6 @@ private fun RemoteKey(
 @Composable
 private fun ShortcutGuidePreview() {
     WholphinTheme {
-        ShortcutGuide(visible = true, shortcuts = Shortcut.entries)
+        ShortcutGuide(visible = true, shortcuts = mapOf(1 to "Next episodes", 0 to "This guide"))
     }
 }

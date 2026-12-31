@@ -741,7 +741,7 @@ fun PlaybackPageContent(
 
         // Fork: number key shortcuts, see FORK_NOTES.md
         TimeLeftBanner(numberKeys.timeLeftVisible, player, numberKeys::hideTimeLeft, Modifier.align(Alignment.TopCenter))
-        ShortcutGuide(numberKeys.guideVisible, numberKeys.available, Modifier.align(Alignment.Center))
+        ShortcutGuide(numberKeys.guideVisible, numberKeys.guide, Modifier.align(Alignment.Center))
     }
 
     if (subtitleSearchState.status != SubtitleSearchStatus.Inactive) {

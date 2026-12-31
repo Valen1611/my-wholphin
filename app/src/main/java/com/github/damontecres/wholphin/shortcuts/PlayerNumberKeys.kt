@@ -6,10 +6,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.media3.common.Player
 import com.github.damontecres.wholphin.R
@@ -69,6 +67,10 @@ class PlayerNumberKeys(
     /** Those that do something in what is playing: there is no queue in a movie */
     val available: List<Shortcut>
         get() = Shortcut.entries.filter { it != Shortcut.QUEUE || isShow }
+
+    /** For [ShortcutGuide] */
+    val guide: Map<Int, String>
+        get() = available.associate { it.number to context.getString(it.label) }
 
     /** Whether [TimeLeftBanner] is on screen */
     var timeLeftVisible by mutableStateOf(false)
@@ -231,27 +233,6 @@ class PlayerNumberKeys(
     companion object {
         private val SUBTITLE_STEP = 250.milliseconds
         private val RESTART_CHAPTER_AFTER = 5.seconds
-
-        private val NUMBER_KEYS =
-            listOf(Key.Zero, Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
-        private val NUM_PAD_KEYS =
-            listOf(
-                Key.NumPad0,
-                Key.NumPad1,
-                Key.NumPad2,
-                Key.NumPad3,
-                Key.NumPad4,
-                Key.NumPad5,
-                Key.NumPad6,
-                Key.NumPad7,
-                Key.NumPad8,
-                Key.NumPad9,
-            )
-
-        private val KeyEvent.number: Int?
-            get() =
-                NUMBER_KEYS.indexOf(key).takeIf { it >= 0 }
-                    ?: NUM_PAD_KEYS.indexOf(key).takeIf { it >= 0 }
 
         /**
          * @param chapters where each one starts, in order

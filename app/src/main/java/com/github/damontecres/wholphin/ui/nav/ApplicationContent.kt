@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -19,6 +20,9 @@ import com.github.damontecres.wholphin.data.model.JellyfinUser
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.services.BackdropService
 import com.github.damontecres.wholphin.services.NavigationManager
+import com.github.damontecres.wholphin.shortcuts.NavigationKeys
+import com.github.damontecres.wholphin.shortcuts.ShortcutGuide
+import com.github.damontecres.wholphin.shortcuts.navigationKeys
 import com.github.damontecres.wholphin.ui.components.ErrorMessage
 import com.github.damontecres.wholphin.ui.launchIO
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -53,10 +57,12 @@ fun ApplicationContent(
     modifier: Modifier = Modifier,
     enableTopScrim: Boolean = true,
     viewModel: ApplicationContentViewModel = hiltViewModel(),
+    // Fork: number keys to go to the main sections, see FORK_NOTES.md
+    navigationKeys: NavigationKeys = hiltViewModel(),
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     Box(
-        modifier = modifier,
+        modifier = modifier.navigationKeys(navigationKeys),
     ) {
         val backdropStyle = preferences.appPreferences.interfacePreferences.backdropStyle
         Backdrop(
@@ -102,5 +108,6 @@ fun ApplicationContent(
                 }
             },
         )
+        ShortcutGuide(navigationKeys.guideVisible, navigationKeys.guide, Modifier.align(Alignment.Center))
     }
 }

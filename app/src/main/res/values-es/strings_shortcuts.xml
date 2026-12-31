@@ -27,4 +27,10 @@
     <string name="keys_guide_guide">Esta guía</string>
     <string name="keys_guide_queue">Próximos episodios</string>
     <string name="keys_queue_empty">No hay más episodios</string>
+    <string name="keys_nav_home">Inicio</string>
+    <string name="keys_nav_movies">Películas</string>
+    <string name="keys_nav_shows">Series</string>
+    <string name="keys_nav_documentaries">Documentales</string>
+    <string name="keys_nav_photos">Fotos</string>
+    <string name="keys_nav_not_found">No se encontró la biblioteca: %1$s</string>
 </resources>
