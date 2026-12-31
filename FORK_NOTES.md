@@ -55,6 +55,7 @@ file touched is listed below with the reason.
 |---|---|
 | `MainActivity.kt` | Hook: `MainActivityViewModel.appStart` calls `WakeOnLanService.wakeOnAppStart()` before handling the intent / restoring the session |
 | `MainContent.kt` | Hook: `WakeOnLanOverlay()`, the full screen "Waking up your PC…" dialog |
+| `services/UserSwitchListener.kt` | Hook: the home settings are loaded with `retryUntilSuccess`. They were loaded only once, so home stayed on the loading screen if the server was still off |
 | `ui/setup/SwitchUserContent.kt` | "Wake PC" button on the can't-connect error and below the user list |
 | `proto/WholphinDataStore.proto` | `AppPreferences.wake_on_lan_preferences` (field 1001, far from upstream's numbers) |
 | `preferences/AppPreference.kt` | Lists the Wake-on-LAN group in Advanced settings |
@@ -172,6 +173,7 @@ Wakes the PC that hosts the server from the TV app.
 - Every time the app comes to the foreground (`appStart`: launch, `onRestart`, new intent), the magic
   packet (6 × `0xFF` + the MAC 16 times, UDP broadcast, sent 3 times) goes out, then the most recent
   server is checked with `GET /System/Info/Public` (3 s timeout). No server changes are needed.
+  While Jellyfin starts it already answers that, with `StartupWizardCompleted = false`: not up yet.
 - If it doesn't answer: full screen "Waking up your PC…", polling every 3 s (packet re-sent every
   5 polls) until it answers with the right server Id, then startup continues on its own. After 3 min:
   "Try again" / "Continue anyway". If a user was already active, home is reloaded after waking.

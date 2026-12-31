@@ -13,6 +13,7 @@ import com.github.damontecres.wholphin.data.model.SeerrAuthMethod
 import com.github.damontecres.wholphin.ui.launchDefault
 import com.github.damontecres.wholphin.ui.launchIO
 import com.github.damontecres.wholphin.util.WholphinDispatchers
+import com.github.damontecres.wholphin.wakeonlan.retryUntilSuccess
 import dagger.hilt.android.qualifiers.ActivityContext
 import dagger.hilt.android.scopes.ActivityScoped
 import kotlinx.coroutines.flow.collectLatest
@@ -83,7 +84,8 @@ class UserSwitchListener
 
                     launchIO {
                         // Check for home settings
-                        homeSettingsService.loadCurrentSettings(user)
+                        // Fork: keep trying if the server isn't up yet, see Wake-on-LAN in FORK_NOTES.md
+                        retryUntilSuccess { homeSettingsService.loadCurrentSettings(user) }
                     }
 
                     if (BuildConfig.DISCOVER_ENABLED) {

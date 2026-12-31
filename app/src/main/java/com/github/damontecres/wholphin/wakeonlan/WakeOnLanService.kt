@@ -184,8 +184,9 @@ class WakeOnLanService
         }
 
         /**
-         * Whether the server's Jellyfin answers. `/System/Info/Public` only answers once Jellyfin is
-         * ready, and its Id confirms it's the right server.
+         * Whether the server's Jellyfin is ready. While it starts, Jellyfin already answers
+         * `/System/Info/Public`, but with `StartupWizardCompleted = false`, and everything else fails.
+         * The Id confirms it's the right server.
          */
         private suspend fun isUp(server: JellyfinServer): Boolean =
             withContext(WholphinDispatchers.IO) {
@@ -204,6 +205,9 @@ class WakeOnLanService
                     val id = info.id?.toUUIDOrNull()
                     if (id != null && id != server.id) {
                         Timber.w("Wake-on-LAN: %s answered as another server", server.url)
+                        false
+                    } else if (info.startupWizardCompleted == false) {
+                        Timber.i("Wake-on-LAN: %s is still starting", server.url)
                         false
                     } else {
                         true
