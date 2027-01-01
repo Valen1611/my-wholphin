@@ -89,10 +89,11 @@ In the player: 1 next episodes (only in shows), 2/3 previous/next chapter, 4 sub
 
 ### Skins
 
-"Skin" in the settings: the original look, Marquesina (`SKIN_MARQUEE`) or Afiche (`SKIN_POSTER`). With the original one every
-hook gives upstream's own values. They have their own colors, so "Application Theme" does nothing with them. They have to be
-quick on a TV with 1 GB of memory: flat colors and plain shapes, no blurs, layers or endless animations. Pages without a design
-(people, albums, collections…) keep upstream's layout with the skin's colors, see `keepsLayout` in `Skins.kt`.
+"Skin" in the settings: the original look, Marquesina (`SKIN_MARQUEE`), Afiche (`SKIN_POSTER`) or Vidrio (`SKIN_GLASS`, see
+"Glass skin"). With the original one every hook gives upstream's own values. They have their own colors, so "Application Theme"
+does nothing with them. They have to be quick on a TV with 1 GB of memory: flat colors and plain shapes, no blurs while drawing,
+layers or endless animations. Pages without a design (people, albums, collections…) keep upstream's layout with the skin's
+colors, see `keepsLayout` in `Skins.kt`.
 
 | File | Why |
 |---|---|
@@ -271,3 +272,16 @@ In the app (only release builds: the debug build finds no `-debug` APK in the re
 - Older Android, or if Android wants a confirmation: "Update ready" dialog, never over a video.
 - "Cancel", or a failed install: not tried again until the app is restarted.
 - A saved update URL that is still upstream's is replaced: those APKs have another signature.
+
+## Glass skin
+
+Looks like the glass of Windows 7, with bits of the PlayStation 3 and Xbox 360 menus. `skins/GlassFrost.kt` makes the bitmaps,
+`GlassStage.kt` draws them and `GlassPages.kt` has the pages.
+
+- Nothing is blurred while drawing. Each backdrop is blurred once, in the background, into a 320 px wide bitmap (`frost`) that already
+  has the dark tint, the streaks of light and some grain. The GPU stretches it. It is read from the backdrop in Coil's disk cache, so
+  the server gets no more requests.
+- `GlassBackdrop` draws the sharp picture and one sheet of glass over it. Pages say where the sheet starts with `glassSheetTop` or
+  `GlassSheetSide`, and it follows the scroll without recomposing. `Modifier.frosted` is for what floats over the picture.
+- Without a picture there is a wave, with a color for each month. It doesn't move.
+- `GlassTest` checks that text has a contrast of 4.5:1 over any picture, white included.

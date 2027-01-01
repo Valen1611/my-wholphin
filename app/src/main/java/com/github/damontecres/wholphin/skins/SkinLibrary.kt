@@ -60,6 +60,7 @@ fun Modifier.skinLibraryPadding(options: ViewOptions): Modifier =
     when {
         !hasSide(options) -> this
         LocalPageSkin.current == AppSkin.SKIN_MARQUEE -> padding(start = SIGN_WIDTH + 12.dp)
+        LocalPageSkin.current == AppSkin.SKIN_GLASS -> padding(start = GLASS_LIBRARY_PADDING)
         else -> padding(end = SIDE_WIDTH + 12.dp)
     }
 
@@ -74,7 +75,7 @@ fun columnsFor(
 ): Int =
     when (skin) {
         AppSkin.SKIN_MARQUEE -> columns - 1
-        AppSkin.SKIN_POSTER -> columns * 2 / 3
+        AppSkin.SKIN_POSTER, AppSkin.SKIN_GLASS -> columns * 2 / 3
         else -> columns
     }.coerceIn(1, columns.coerceAtLeast(1))
 
@@ -99,10 +100,10 @@ fun BoxScope.SkinLibrarySide(
         if (shown != null) delay(250)
         shown = item
     }
-    if (LocalPageSkin.current == AppSkin.SKIN_MARQUEE) {
-        TallSign(shown, Modifier.align(Alignment.TopStart))
-    } else {
-        PosterSide(shown, Modifier.align(Alignment.TopEnd))
+    when (LocalPageSkin.current) {
+        AppSkin.SKIN_MARQUEE -> TallSign(shown, Modifier.align(Alignment.TopStart))
+        AppSkin.SKIN_GLASS -> GlassLibrarySide(shown)
+        else -> PosterSide(shown, Modifier.align(Alignment.TopEnd))
     }
 }
 
@@ -214,7 +215,7 @@ private fun PosterSide(
 
 /** The year, how long it is and the ratings, in as many lines as needed */
 @Composable
-private fun Details(
+fun Details(
     item: BaseItem,
     color: Color,
     align: TextAlign,

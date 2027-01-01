@@ -113,7 +113,7 @@ fun PersonCard(
             shape = CardDefaults.shape(skinRoundShape()),
             scale = skinCardScale(),
             border =
-                if (!LocalSkin.current.isOriginal) skinCardBorder() else CardDefaults.border(
+                if (!LocalSkin.current.isOriginal) skinCardBorder(round = true) else CardDefaults.border(
                     focusedBorder =
                         Border(
                             border =

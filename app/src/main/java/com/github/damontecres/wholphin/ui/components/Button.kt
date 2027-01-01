@@ -33,8 +33,11 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.ProvideTextStyle
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import com.github.damontecres.wholphin.skins.skinButtonColor
+import com.github.damontecres.wholphin.skins.skinButtonContent
 import com.github.damontecres.wholphin.skins.skinButtonFocused
 import com.github.damontecres.wholphin.skins.skinButtonShape
+import com.github.damontecres.wholphin.skins.skinButtonShine
 
 /**
  * This is a re-implementation of [androidx.tv.material3.Button] with altered sizing, padding, colors, etc
@@ -56,8 +59,8 @@ fun Button(
         ),
     colors: ClickableSurfaceColors =
         ClickableSurfaceDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
-            contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+            containerColor = skinButtonColor(),
+            contentColor = skinButtonContent(),
             focusedContainerColor = skinButtonFocused(),
             focusedContentColor = MaterialTheme.colorScheme.inverseOnSurface,
             pressedContainerColor = skinButtonFocused(),
@@ -104,6 +107,8 @@ fun Button(
             Row(
                 modifier =
                     Modifier
+                        // Fork: skins, see FORK_NOTES.md
+                        .skinButtonShine()
                         .padding(contentPadding)
                         .height(contentHeight),
                 horizontalArrangement = Arrangement.Center,

@@ -229,6 +229,7 @@ enum AppSkin {
   SKIN_ORIGINAL = 0;
   SKIN_MARQUEE = 1;
   SKIN_POSTER = 2;
+  SKIN_GLASS = 3;
 }
 
 message CardInterfacePreferences {

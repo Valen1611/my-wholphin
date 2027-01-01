@@ -38,6 +38,10 @@ fun SkinDetailsHeader(
     onOverviewFocus: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalPageSkin.current == AppSkin.SKIN_GLASS) {
+        GlassDetails(item, chosenStreams, overviewOnClick, onOverviewFocus, modifier)
+        return
+    }
     val credits = credits(item)
     if (LocalPageSkin.current == AppSkin.SKIN_MARQUEE) {
         Column(
@@ -91,6 +95,8 @@ fun SkinEpisodeHeader(
 ) {
     if (LocalPageSkin.current == AppSkin.SKIN_MARQUEE) {
         MarqueeDetails(series, episode, null, chosenStreams, height = 164.dp)
+    } else if (LocalPageSkin.current == AppSkin.SKIN_GLASS) {
+        GlassEpisode(series, episode, chosenStreams)
     } else {
         val text = Modifier.padding(start = TEXT_START)
         PosterTitle(series, max = 72, maxLines = 1, text.height(88.dp).fillMaxWidth())
@@ -164,7 +170,7 @@ private fun PosterLetters(
 )
 
 @Composable
-private fun StreamDetails(
+fun StreamDetails(
     item: BaseItem,
     chosenStreams: ChosenStreams?,
     modifier: Modifier = Modifier,
@@ -175,7 +181,7 @@ private fun StreamDetails(
 }
 
 @Composable
-private fun Overview(
+fun Overview(
     item: BaseItem,
     maxLines: Int,
     onClick: () -> Unit,
@@ -192,13 +198,13 @@ private fun Overview(
     )
 }
 
-private class Credits(
+class Credits(
     val director: String?,
     val cast: String?,
 )
 
 @Composable
-private fun credits(item: BaseItem): Credits {
+fun credits(item: BaseItem): Credits {
     val people = item.data.people
     val directors = remember(people) { people.names(PersonKind.DIRECTOR, 2) }
     val cast = remember(people) { people.names(PersonKind.ACTOR, 3) }
@@ -221,7 +227,7 @@ fun List<BaseItemPerson>?.names(
         .joinToString(", ")
         .ifBlank { null }
 
-private fun genres(item: BaseItem): String? =
+fun genres(item: BaseItem): String? =
     item.data.genres
         .orEmpty()
         .take(3)

@@ -63,7 +63,11 @@ fun SkinHeader(
     item: BaseItem?,
     skin: AppSkin,
 ) {
-    if (skin == AppSkin.SKIN_MARQUEE) MarqueeHeader(item) else PosterHeader(item)
+    when (skin) {
+        AppSkin.SKIN_MARQUEE -> MarqueeHeader(item)
+        AppSkin.SKIN_GLASS -> GlassHeader(item)
+        else -> PosterHeader(item)
+    }
 }
 
 /** The backdrop between two strips of bulbs, with the title on a cinema sign */
@@ -236,21 +240,24 @@ fun PosterImage(
     item: BaseItem?,
     modifier: Modifier,
 ) {
-    val images = LocalImageUrlService.current
-    val heightPx = with(LocalDensity.current) { 480.dp.roundToPx() }
-    val url =
-        remember(item) {
-            item?.let {
-                it.imageUrlOverride
-                    ?: images.getItemImageUrl(it, ImageType.PRIMARY, fillHeight = heightPx, useSeriesForPrimary = true)
-            }
-        }
     AsyncImage(
-        model = url,
+        model = posterUrl(item),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier,
     )
+}
+
+@Composable
+fun posterUrl(item: BaseItem?): String? {
+    val images = LocalImageUrlService.current
+    val heightPx = with(LocalDensity.current) { 480.dp.roundToPx() }
+    return remember(item) {
+        item?.let {
+            it.imageUrlOverride
+                ?: images.getItemImageUrl(it, ImageType.PRIMARY, fillHeight = heightPx, useSeriesForPrimary = true)
+        }
+    }
 }
 
 @Composable
@@ -266,6 +273,7 @@ fun SkinTitle(
     max: TextUnit,
     maxLines: Int,
     modifier: Modifier,
+    uppercase: Boolean = true,
 ) {
     val title =
         when (item.type) {
@@ -273,7 +281,7 @@ fun SkinTitle(
             else -> item.title
         }
     BasicText(
-        text = title.orEmpty().uppercase(),
+        text = title.orEmpty().let { if (uppercase) it.uppercase() else it },
         style = style,
         maxLines = maxLines,
         // With an ellipsis, a single line too high for its place counts as fitting

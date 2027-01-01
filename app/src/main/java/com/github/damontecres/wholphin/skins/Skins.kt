@@ -30,7 +30,7 @@ val LocalSkin = staticCompositionLocalOf { AppSkin.SKIN_ORIGINAL }
 /** The skin of the rows and header of a page. The original one in pages that skins don't lay out */
 val LocalPageSkin = staticCompositionLocalOf { AppSkin.SKIN_ORIGINAL }
 
-val AppSkin.isOriginal: Boolean get() = this != AppSkin.SKIN_MARQUEE && this != AppSkin.SKIN_POSTER
+val AppSkin.isOriginal: Boolean get() = this != AppSkin.SKIN_MARQUEE && this != AppSkin.SKIN_POSTER && this != AppSkin.SKIN_GLASS
 
 /** Null: the colors chosen in "Application Theme" */
 val AppSkin.themeColors: ThemeColors?
@@ -38,6 +38,7 @@ val AppSkin.themeColors: ThemeColors?
         when (this) {
             AppSkin.SKIN_MARQUEE -> MarqueeColors
             AppSkin.SKIN_POSTER -> PosterColors
+            AppSkin.SKIN_GLASS -> GlassColors
             else -> null
         }
 
@@ -46,6 +47,7 @@ val AppSkin.typography: Typography?
         when (this) {
             AppSkin.SKIN_MARQUEE -> MarqueeTypography
             AppSkin.SKIN_POSTER -> PosterTypography
+            AppSkin.SKIN_GLASS -> GlassTypography
             else -> null
         }
 
@@ -162,6 +164,19 @@ private val PosterColors by lazy {
     )
 }
 
+private val GlassColors by lazy {
+    colors(
+        background = Glass.ground,
+        surface = Color(0xFF14283F),
+        surfaceVariant = Color(0xFF274059),
+        text = Glass.text,
+        dimText = Glass.dimText,
+        accent = Glass.ice,
+        onAccent = Glass.dark,
+        container = Color(0xFF2F5478),
+    )
+}
+
 /** Titles in the skin's font, the rest in the system's: long texts read better, and there is less to load */
 private fun titlesIn(
     font: FontFamily,
@@ -183,6 +198,7 @@ private fun titlesIn(
 
 private val MarqueeTypography by lazy { titlesIn(Marquee.font, titleLarge = 26) }
 private val PosterTypography by lazy { titlesIn(Poster.font, titleLarge = 20) }
+private val GlassTypography by lazy { titlesIn(FontFamily.SansSerif, titleLarge = 19) }
 
 /**
  * The flat color behind the poster skin, taken from what is focused. Always dark: it fills the screen, often at night,

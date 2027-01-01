@@ -5,11 +5,13 @@
     <string name="skin_original">Original</string>
     <string name="skin_marquee">Marquee</string>
     <string name="skin_poster">Movie poster</string>
+    <string name="skin_glass">Glass</string>
     <string name="skin_with">With %1$s</string>
     <string name="skin_continue_at">Continues at minute %1$d</string>
     <string-array name="skin_names">
         <item>@string/skin_original</item>
         <item>@string/skin_marquee</item>
         <item>@string/skin_poster</item>
+        <item>@string/skin_glass</item>
     </string-array>
 </resources>

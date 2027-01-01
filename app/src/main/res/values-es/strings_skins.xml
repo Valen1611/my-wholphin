@@ -5,6 +5,7 @@
     <string name="skin_original">Original</string>
     <string name="skin_marquee">Marquesina</string>
     <string name="skin_poster">Afiche</string>
+    <string name="skin_glass">Vidrio</string>
     <string name="skin_with">Con %1$s</string>
     <string name="skin_continue_at">Continúa en el minuto %1$d</string>
 </resources>

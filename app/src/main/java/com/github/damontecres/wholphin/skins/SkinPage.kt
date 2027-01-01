@@ -89,6 +89,10 @@ fun SkinBackdrop(
 ) {
     // Settings and the player have their own background
     if (destination == null || destination.fullScreen) return
+    if (skin == AppSkin.SKIN_GLASS) {
+        GlassBackdrop(destination, viewModel)
+        return
+    }
     val backdrop by viewModel.backdropService.backdropFlow.collectAsStateWithLifecycle()
     if (skin == AppSkin.SKIN_POSTER) {
         val default = MaterialTheme.colorScheme.background
@@ -145,6 +149,7 @@ fun SkinPage(
         )
         CompositionLocalProvider(
             LocalPageSkin provides if (destination.keepsLayout) AppSkin.SKIN_ORIGINAL else LocalSkin.current,
+            LocalGlassSheet provides rememberGlassSheet(destination),
         ) {
             DestinationContent(
                 destination = destination,
@@ -189,6 +194,7 @@ private fun TopMenu(
             modifier
                 .fillMaxWidth()
                 .height(MENU_HEIGHT)
+                .then(if (LocalSkin.current == AppSkin.SKIN_GLASS) Modifier.frosted() else Modifier)
                 .padding(start = PAGE_START, end = 24.dp),
     ) {
         Row(
@@ -286,10 +292,11 @@ private fun MenuItem(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val accent = MaterialTheme.colorScheme.primary
+    val glass = LocalSkin.current == AppSkin.SKIN_GLASS
     val color =
         when {
             focused -> MaterialTheme.colorScheme.onPrimary
-            selected -> accent
+            selected -> if (glass) Glass.text else accent
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
     Row(
@@ -298,7 +305,9 @@ private fun MenuItem(
         modifier =
             modifier
                 .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+                .then(if (glass) Modifier.glassMenuItem(focused, selected, orb = icon == Icons.Default.Search) else Modifier)
                 .drawBehind {
+                    if (glass) return@drawBehind
                     if (focused) {
                         drawRect(accent)
                     } else if (selected) {
@@ -306,7 +315,7 @@ private fun MenuItem(
                         val inset = 8.dp.toPx()
                         drawLine(accent, Offset(inset, y), Offset(size.width - inset, y), 2.dp.toPx())
                     }
-                }.padding(horizontal = 8.dp, vertical = 4.dp),
+                }.padding(horizontal = 8.dp, vertical = if (glass) 6.dp else 4.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = text, tint = color, modifier = Modifier.size(18.dp))

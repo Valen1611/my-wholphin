@@ -39,6 +39,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.github.damontecres.wholphin.preferences.AppSkin
+import com.github.damontecres.wholphin.skins.GlassTab
+import com.github.damontecres.wholphin.skins.LocalSkin
 import com.github.damontecres.wholphin.skins.skinTabFont
 import com.github.damontecres.wholphin.skins.skinTabSize
 import com.github.damontecres.wholphin.ui.PreviewTvSpec
@@ -195,6 +198,11 @@ fun Tab(
     interactionSource: MutableInteractionSource,
     modifier: Modifier = Modifier,
 ) {
+    // Fork: skins, see FORK_NOTES.md
+    if (LocalSkin.current == AppSkin.SKIN_GLASS) {
+        GlassTab(title, selected, onClick, interactionSource, modifier)
+        return
+    }
     var tabWidth by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
 
