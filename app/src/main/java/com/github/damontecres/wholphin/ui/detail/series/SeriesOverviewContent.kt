@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -49,6 +50,11 @@ import com.github.damontecres.wholphin.data.ExtrasItem
 import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.data.model.Person
 import com.github.damontecres.wholphin.preferences.UserPreferences
+import com.github.damontecres.wholphin.skins.LocalPageSkin
+import com.github.damontecres.wholphin.skins.SkinEpisodeHeader
+import com.github.damontecres.wholphin.skins.SkinSide
+import com.github.damontecres.wholphin.skins.isOriginal
+import com.github.damontecres.wholphin.skins.skinSidePadding
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.cards.BannerCard
 import com.github.damontecres.wholphin.ui.cards.ExtrasRow
@@ -144,10 +150,13 @@ fun SeriesOverviewContent(
             modifier
                 .fillMaxWidth(),
     ) {
+        // Fork: skins, see FORK_NOTES.md
+        SkinSide(series)
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier =
                 Modifier
+                    .skinSidePadding()
                     .fillMaxSize()
                     .padding(vertical = 16.dp)
                     .focusGroup()
@@ -188,25 +197,36 @@ fun SeriesOverviewContent(
                             .padding(bottom = 4.dp)
                             .fillMaxWidth(),
                 )
-                TitleOrLogo(
-                    item = series,
-                    showLogo = preferences.appPreferences.interfacePreferences.showLogos,
-                    modifier = Modifier.padding(start = HeaderUtils.startPadding),
-                )
-                FocusedEpisodeHeader(
-                    preferences = preferences,
-                    ep = focusedEpisode,
-                    chosenStreams = chosenStreams,
-                    overviewOnClick = overviewOnClick,
-                    overviewOnFocus = {
-                        if (it.isFocused) {
-                            scope.launch {
-                                bringIntoViewRequester.bringIntoView()
+                // Fork: skins, see FORK_NOTES.md
+                if (!LocalPageSkin.current.isOriginal) {
+                    SkinEpisodeHeader(
+                        series = series,
+                        episode = focusedEpisode,
+                        chosenStreams = chosenStreams,
+                        overviewOnClick = overviewOnClick,
+                        onOverviewFocus = { scope.launch { bringIntoViewRequester.bringIntoView() } },
+                    )
+                } else {
+                    TitleOrLogo(
+                        item = series,
+                        showLogo = preferences.appPreferences.interfacePreferences.showLogos,
+                        modifier = Modifier.padding(start = HeaderUtils.startPadding),
+                    )
+                    FocusedEpisodeHeader(
+                        preferences = preferences,
+                        ep = focusedEpisode,
+                        chosenStreams = chosenStreams,
+                        overviewOnClick = overviewOnClick,
+                        overviewOnFocus = {
+                            if (it.isFocused) {
+                                scope.launch {
+                                    bringIntoViewRequester.bringIntoView()
+                                }
                             }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(.6f),
-                )
+                        },
+                        modifier = Modifier.fillMaxWidth(.6f),
+                    )
+                }
 
 //                key(position.seasonTabIndex) {
                 when (val eps = episodes) {
@@ -281,7 +301,8 @@ fun SeriesOverviewContent(
                                                 } else {
                                                     Color.Transparent
                                                 },
-                                                shape = RoundedCornerShape(8.dp),
+                                                // Fork: skins, see FORK_NOTES.md
+                                                shape = if (LocalPageSkin.current.isOriginal) RoundedCornerShape(8.dp) else RectangleShape,
                                             ).graphicsLayer {
                                                 alpha =
                                                     if (episodeIndex != position.episodeRowIndex) {

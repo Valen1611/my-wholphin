@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.Alignment
@@ -34,6 +33,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.ProvideTextStyle
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import com.github.damontecres.wholphin.skins.skinButtonFocused
+import com.github.damontecres.wholphin.skins.skinButtonShape
 
 /**
  * This is a re-implementation of [androidx.tv.material3.Button] with altered sizing, padding, colors, etc
@@ -50,15 +51,16 @@ fun Button(
     glow: ClickableSurfaceGlow = ClickableSurfaceDefaults.glow(),
     shape: ClickableSurfaceShape =
         ClickableSurfaceDefaults.shape(
-            shape = CircleShape,
+            // Fork: skins, see FORK_NOTES.md
+            shape = skinButtonShape(),
         ),
     colors: ClickableSurfaceColors =
         ClickableSurfaceDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
             contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-            focusedContainerColor = MaterialTheme.colorScheme.onSurface,
+            focusedContainerColor = skinButtonFocused(),
             focusedContentColor = MaterialTheme.colorScheme.inverseOnSurface,
-            pressedContainerColor = MaterialTheme.colorScheme.onSurface,
+            pressedContainerColor = skinButtonFocused(),
             pressedContentColor = MaterialTheme.colorScheme.inverseOnSurface,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
             disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
@@ -77,7 +79,7 @@ fun Button(
                             width = 1.5.dp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f),
                         ),
-                    shape = CircleShape,
+                    shape = skinButtonShape(),
                 ),
         ),
     contentPadding: PaddingValues = DefaultButtonPadding,

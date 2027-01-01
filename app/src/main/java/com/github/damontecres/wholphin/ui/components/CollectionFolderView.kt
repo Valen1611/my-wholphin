@@ -53,6 +53,9 @@ import com.github.damontecres.wholphin.services.StreamChoiceService
 import com.github.damontecres.wholphin.services.ThemeSongPlayer
 import com.github.damontecres.wholphin.services.UserPreferencesService
 import com.github.damontecres.wholphin.services.deleteItem
+import com.github.damontecres.wholphin.skins.SkinLibrarySide
+import com.github.damontecres.wholphin.skins.skinLibraryPadding
+import com.github.damontecres.wholphin.skins.skinShowsTitle
 import com.github.damontecres.wholphin.ui.SlimItemFields
 import com.github.damontecres.wholphin.ui.cards.GridCard
 import com.github.damontecres.wholphin.ui.data.SortAndDirection
@@ -933,7 +936,8 @@ fun CollectionFolderViewContent(
             imageContentScale = viewOptions.contentScale.scale,
             imageAspectRatio = viewOptions.aspectRatio.ratio,
             imageType = viewOptions.imageType,
-            showTitle = viewOptions.showTitles,
+            // Fork: skins, see FORK_NOTES.md
+            showTitle = viewOptions.showTitles && skinShowsTitle(item, viewOptions),
             fillWidth = widthPx,
             modifier = mod,
         )
@@ -1043,7 +1047,9 @@ fun CollectionFolderViewContent(
                         ?: item?.name
                         ?: item?.data?.collectionType?.name
                         ?: stringResource(R.string.collection)
-                Column(modifier = Modifier.fillMaxSize()) {
+                // Fork: skins, see FORK_NOTES.md
+                SkinLibrarySide(state.items.successValue?.getOrNull(position), state.viewOptions)
+                Column(modifier = Modifier.skinLibraryPadding(state.viewOptions).fillMaxSize()) {
                     var showHeader by rememberSaveable { mutableStateOf(true) }
                     val gridFocusRequester = remember { FocusRequester() }
                     val pager = remember(state.items) { state.items.successValue }

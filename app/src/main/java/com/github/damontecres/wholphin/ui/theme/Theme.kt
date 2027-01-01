@@ -4,7 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.tv.material3.MaterialTheme
+import com.github.damontecres.wholphin.preferences.AppSkin
 import com.github.damontecres.wholphin.preferences.AppThemeColors
+import com.github.damontecres.wholphin.skins.LocalSkin
+import com.github.damontecres.wholphin.skins.isOriginal
+import com.github.damontecres.wholphin.skins.themeColors
+import com.github.damontecres.wholphin.skins.typography
 import com.github.damontecres.wholphin.ui.theme.colors.BlueThemeColors
 import com.github.damontecres.wholphin.ui.theme.colors.BoldBlueThemeColors
 import com.github.damontecres.wholphin.ui.theme.colors.BrownThemeColors
@@ -34,23 +39,28 @@ fun getThemeColors(appThemeColors: AppThemeColors): ThemeColors =
 fun WholphinTheme(
     darkTheme: Boolean = true,
     appThemeColors: AppThemeColors = AppThemeColors.PURPLE,
+    // Fork: skins have their own colors and fonts, see FORK_NOTES.md
+    skin: AppSkin = AppSkin.SKIN_ORIGINAL,
     content: @Composable () -> Unit,
 ) {
-    val themeColors = getThemeColors(appThemeColors)
+    val themeColors = skin.themeColors ?: getThemeColors(appThemeColors)
 
     val colorScheme =
         when {
             darkTheme -> themeColors.darkScheme
             else -> themeColors.lightScheme
         }
-    CompositionLocalProvider(LocalTheme provides appThemeColors) {
+    CompositionLocalProvider(
+        LocalTheme provides if (skin.isOriginal) appThemeColors else AppThemeColors.PURPLE,
+        LocalSkin provides skin,
+    ) {
         androidx.compose.material3.MaterialTheme(
             colorScheme = if (darkTheme) themeColors.darkSchemeMaterial else themeColors.lightSchemeMaterial,
             typography = androidx.compose.material3.Typography(),
         ) {
             MaterialTheme(
                 colorScheme = colorScheme,
-                typography = AppTypography,
+                typography = skin.typography ?: AppTypography,
                 content = content,
             )
         }

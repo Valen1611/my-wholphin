@@ -21,6 +21,9 @@ import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.ChosenStreams
 import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.preferences.UserPreferences
+import com.github.damontecres.wholphin.skins.LocalPageSkin
+import com.github.damontecres.wholphin.skins.SkinDetailsHeader
+import com.github.damontecres.wholphin.skins.isOriginal
 import com.github.damontecres.wholphin.ui.components.GenreText
 import com.github.damontecres.wholphin.ui.components.HeaderUtils
 import com.github.damontecres.wholphin.ui.components.OverviewText
@@ -45,6 +48,16 @@ fun MovieDetailsHeader(
     val dto = movie.data
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // Fork: skins, see FORK_NOTES.md
+    if (!LocalPageSkin.current.isOriginal) {
+        SkinDetailsHeader(
+            item = movie,
+            chosenStreams = chosenStreams,
+            overviewOnClick = overviewOnClick,
+            onOverviewFocus = { scope.launch(ExceptionHandler()) { bringIntoViewRequester.bringIntoView() } },
+        )
+        return
+    }
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier,

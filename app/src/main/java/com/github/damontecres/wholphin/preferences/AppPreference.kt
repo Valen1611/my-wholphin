@@ -14,10 +14,10 @@ import com.github.damontecres.wholphin.ui.formatMaxBitrate
 import com.github.damontecres.wholphin.ui.nav.Destination
 import com.github.damontecres.wholphin.ui.preferences.ConditionalPreferences
 import com.github.damontecres.wholphin.ui.preferences.PreferenceGroup
-import com.github.damontecres.wholphin.wakeonlan.WakeOnLanPreferenceGroup
 import com.github.damontecres.wholphin.ui.preferences.PreferenceScreenOption
 import com.github.damontecres.wholphin.ui.preferences.PreferenceValidation
 import com.github.damontecres.wholphin.util.DebugLogTree
+import com.github.damontecres.wholphin.wakeonlan.WakeOnLanPreferenceGroup
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -578,6 +578,20 @@ sealed interface AppPreference<Pref, T> {
                 displayValues = R.array.app_theme_colors,
                 indexToValue = { AppThemeColors.forNumber(it) },
                 valueToIndex = { if (it != AppThemeColors.UNRECOGNIZED) it.number else 0 },
+            )
+
+        // Fork: skins, see FORK_NOTES.md
+        val Skin =
+            AppChoicePreference<AppPreferences, AppSkin>(
+                title = R.string.skin_setting,
+                defaultValue = AppSkin.SKIN_ORIGINAL,
+                getter = { it.interfacePreferences.skin },
+                setter = { prefs, value ->
+                    prefs.updateInterfacePreferences { skin = value }
+                },
+                displayValues = R.array.skin_names,
+                indexToValue = { AppSkin.forNumber(it) },
+                valueToIndex = { if (it != AppSkin.UNRECOGNIZED) it.number else 0 },
             )
 
         val ShowLogos =
@@ -1232,6 +1246,7 @@ val basicPreferences =
                     AppPreference.PlayThemeMusic,
                     AppPreference.SubtitleStyle,
                     AppPreference.CardInterface,
+                    AppPreference.Skin,
                     AppPreference.ThemeColors,
                     AppPreference.ScreensaverSettings,
                 ),

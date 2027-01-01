@@ -35,6 +35,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.tv.material3.surfaceColorAtElevation
 import com.github.damontecres.wholphin.R
+import com.github.damontecres.wholphin.skins.skinCardBorder
+import com.github.damontecres.wholphin.skins.skinCardScale
+import com.github.damontecres.wholphin.skins.skinCardShape
 import com.github.damontecres.wholphin.ui.AspectRatio
 import com.github.damontecres.wholphin.ui.Cards
 import com.github.damontecres.wholphin.ui.PreviewTvSpec
@@ -88,6 +91,10 @@ fun ViewMoreCard(
             onClick = onClick,
             onLongClick = onLongClick,
             interactionSource = interactionSource,
+            // Fork: skins, see FORK_NOTES.md
+            shape = skinCardShape(),
+            scale = skinCardScale(),
+            border = skinCardBorder(),
             colors =
                 CardDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp),

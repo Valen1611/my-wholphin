@@ -37,6 +37,7 @@ import com.github.damontecres.wholphin.data.filter.ItemFilterBy
 import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.data.model.GetItemsFilter
 import com.github.damontecres.wholphin.preferences.UserPreferences
+import com.github.damontecres.wholphin.skins.skinColumns
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.cards.GridCard
 import com.github.damontecres.wholphin.ui.data.SortAndDirection
@@ -100,7 +101,8 @@ fun CollectionFolderViewScope.CollectionFolderGrid(
                 cardContent = { details ->
                     cardContent.invoke(this@CollectionFolderGrid, details)
                 },
-                columns = viewOptions.columns,
+                // Fork: skins, see FORK_NOTES.md
+                columns = skinColumns(viewOptions),
                 spacing = viewOptions.spacing.dp,
                 bringIntoViewSpec =
                     remember(viewOptions, density) {

@@ -27,6 +27,9 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.github.damontecres.wholphin.skins.skinCardBorder
+import com.github.damontecres.wholphin.skins.skinCardScale
+import com.github.damontecres.wholphin.skins.skinCardShape
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.PreviewTvSpec
 import com.github.damontecres.wholphin.ui.components.Genre
@@ -67,6 +70,10 @@ fun GenreCard(
         onClick = onClick,
         onLongClick = onLongClick,
         interactionSource = interactionSource,
+        // Fork: skins, see FORK_NOTES.md
+        shape = skinCardShape(),
+        scale = skinCardScale(),
+        border = skinCardBorder(),
         colors =
             CardDefaults.colors(
                 containerColor = Color.Transparent,

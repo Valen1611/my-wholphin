@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork: skins, see FORK_NOTES.md -->
+    <string name="skin_setting">Skin</string>
+    <string name="skin_original">Original</string>
+    <string name="skin_marquee">Marquee</string>
+    <string name="skin_poster">Movie poster</string>
+    <string name="skin_with">With %1$s</string>
+    <string name="skin_continue_at">Continues at minute %1$d</string>
+    <string-array name="skin_names">
+        <item>@string/skin_original</item>
+        <item>@string/skin_marquee</item>
+        <item>@string/skin_poster</item>
+    </string-array>
+</resources>

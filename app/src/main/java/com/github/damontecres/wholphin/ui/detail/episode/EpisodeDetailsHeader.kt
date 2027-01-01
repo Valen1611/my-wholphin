@@ -23,12 +23,16 @@ import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.ChosenStreams
 import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.preferences.UserPreferences
+import com.github.damontecres.wholphin.skins.LocalPageSkin
+import com.github.damontecres.wholphin.skins.SkinDetailsHeader
+import com.github.damontecres.wholphin.skins.isOriginal
 import com.github.damontecres.wholphin.ui.components.EpisodeName
 import com.github.damontecres.wholphin.ui.components.OverviewText
 import com.github.damontecres.wholphin.ui.components.QuickDetails
 import com.github.damontecres.wholphin.ui.components.SeriesName
 import com.github.damontecres.wholphin.ui.components.VideoStreamDetails
 import com.github.damontecres.wholphin.ui.isNotNullOrBlank
+import kotlinx.coroutines.launch
 import org.jellyfin.sdk.model.api.PersonKind
 
 @Composable
@@ -43,6 +47,11 @@ fun EpisodeDetailsHeader(
     val dto = ep.data
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // Fork: skins, see FORK_NOTES.md
+    if (!LocalPageSkin.current.isOriginal) {
+        SkinDetailsHeader(ep, chosenStreams, overviewOnClick, onOverviewFocus = { scope.launch { bringIntoViewRequester.bringIntoView() } })
+        return
+    }
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier,

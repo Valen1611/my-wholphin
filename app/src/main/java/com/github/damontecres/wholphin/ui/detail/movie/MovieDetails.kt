@@ -35,6 +35,8 @@ import com.github.damontecres.wholphin.data.model.Person
 import com.github.damontecres.wholphin.data.model.Trailer
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.services.TrailerService
+import com.github.damontecres.wholphin.skins.SkinSide
+import com.github.damontecres.wholphin.skins.skinSidePadding
 import com.github.damontecres.wholphin.ui.Cards
 import com.github.damontecres.wholphin.ui.RequestOrRestoreFocus
 import com.github.damontecres.wholphin.ui.cards.ChapterRow
@@ -303,10 +305,12 @@ fun MovieDetailsContent(
     RequestOrRestoreFocus(focusRequesters.getOrNull(position))
 
     Box(modifier = modifier) {
+        // Fork: skins, see FORK_NOTES.md
+        SkinSide(movie)
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(bottom = 8.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.skinSidePadding().fillMaxSize(),
         ) {
             item {
                 Column(

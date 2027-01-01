@@ -48,6 +48,11 @@ import com.github.damontecres.wholphin.data.model.Trailer
 import com.github.damontecres.wholphin.data.model.studioNames
 import com.github.damontecres.wholphin.preferences.UserPreferences
 import com.github.damontecres.wholphin.services.TrailerService
+import com.github.damontecres.wholphin.skins.LocalPageSkin
+import com.github.damontecres.wholphin.skins.SkinDetailsHeader
+import com.github.damontecres.wholphin.skins.SkinSide
+import com.github.damontecres.wholphin.skins.isOriginal
+import com.github.damontecres.wholphin.skins.skinSidePadding
 import com.github.damontecres.wholphin.ui.Cards
 import com.github.damontecres.wholphin.ui.RequestOrRestoreFocus
 import com.github.damontecres.wholphin.ui.cards.ExtrasRow
@@ -344,9 +349,12 @@ fun SeriesDetailsContent(
     Box(
         modifier = modifier,
     ) {
+        // Fork: skins, see FORK_NOTES.md
+        SkinSide(series)
         Column(
             modifier =
                 Modifier
+                    .skinSidePadding()
                     .fillMaxSize(),
         ) {
             LazyColumn(
@@ -683,6 +691,17 @@ fun SeriesDetailsHeader(
 ) {
     val scope = rememberCoroutineScope()
     val dto = series.data
+    // Fork: skins, see FORK_NOTES.md
+    if (!LocalPageSkin.current.isOriginal) {
+        SkinDetailsHeader(
+            item = series,
+            chosenStreams = null,
+            overviewOnClick = overviewOnClick,
+            onOverviewFocus = { scope.launch(ExceptionHandler()) { bringIntoViewRequester.bringIntoView() } },
+            modifier = Modifier.bringIntoViewRequester(bringIntoViewRequester),
+        )
+        return
+    }
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier,

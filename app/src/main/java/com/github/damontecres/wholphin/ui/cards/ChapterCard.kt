@@ -27,6 +27,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.github.damontecres.wholphin.data.model.Chapter
+import com.github.damontecres.wholphin.skins.skinCardBorder
+import com.github.damontecres.wholphin.skins.skinCardScale
+import com.github.damontecres.wholphin.skins.skinCardShape
 import com.github.damontecres.wholphin.ui.AppColors
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.LocalImageUrlService
@@ -64,6 +67,10 @@ fun ChapterCard(
         onClick = onClick,
         onLongClick = onLongClick,
         interactionSource = interactionSource,
+        // Fork: skins, see FORK_NOTES.md
+        shape = skinCardShape(),
+        scale = skinCardScale(),
+        border = skinCardBorder(),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AsyncImage(

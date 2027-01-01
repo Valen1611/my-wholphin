@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fork: skins, see FORK_NOTES.md -->
+    <string name="skin_setting">Skin</string>
+    <string name="skin_original">Original</string>
+    <string name="skin_marquee">Marquesina</string>
+    <string name="skin_poster">Afiche</string>
+    <string name="skin_with">Con %1$s</string>
+    <string name="skin_continue_at">Continúa en el minuto %1$d</string>
+</resources>

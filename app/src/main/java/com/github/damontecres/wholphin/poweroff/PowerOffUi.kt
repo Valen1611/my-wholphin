@@ -33,10 +33,10 @@ import com.github.damontecres.wholphin.ui.nav.IconNavItem
 import com.github.damontecres.wholphin.ui.tryRequestFocus
 import com.github.damontecres.wholphin.wakeonlan.WakeOnLanService
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Fork: "Turn off PC" in the side menu, see FORK_NOTES.md
@@ -100,7 +100,7 @@ fun NavigationDrawerScope.PowerOffNavItem(
 }
 
 @Composable
-private fun PowerOffDialog(viewModel: PowerOffViewModel) {
+fun PowerOffDialog(viewModel: PowerOffViewModel) {
     val state by viewModel.state.collectAsState()
     when (val current = state) {
         PowerOffViewModel.State.Closed -> {}

@@ -30,6 +30,9 @@ import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.github.damontecres.wholphin.data.model.BaseItem
+import com.github.damontecres.wholphin.skins.skinCardBorder
+import com.github.damontecres.wholphin.skins.skinCardScale
+import com.github.damontecres.wholphin.skins.skinCardShape
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.LocalImageUrlService
 import com.github.damontecres.wholphin.ui.enableMarquee
@@ -164,6 +167,10 @@ fun SeasonCard(
             onClick = onClick,
             onLongClick = onLongClick,
             interactionSource = interactionSource,
+            // Fork: skins, see FORK_NOTES.md
+            shape = skinCardShape(),
+            scale = skinCardScale(),
+            border = skinCardBorder(),
             colors =
                 CardDefaults.colors(
                     containerColor = Color.Transparent,

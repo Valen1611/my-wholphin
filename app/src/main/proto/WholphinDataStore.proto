@@ -221,6 +221,14 @@ message InterfacePreferences {
 
   // Fork: high field number to stay clear of upstream's. It was 16 and then 17 until upstream took them
   bool show_server_splashscreen = 1001;
+  AppSkin skin = 1002;
+}
+
+// Fork: skins, see FORK_NOTES.md
+enum AppSkin {
+  SKIN_ORIGINAL = 0;
+  SKIN_MARQUEE = 1;
+  SKIN_POSTER = 2;
 }
 
 message CardInterfacePreferences {

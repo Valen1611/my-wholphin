@@ -74,6 +74,8 @@ import com.github.damontecres.wholphin.wakeonlan.WakeOnLanService
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -86,8 +88,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import timber.log.Timber
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -268,6 +268,8 @@ class MainActivity : AppCompatActivity() {
                                 WholphinTheme(
                                     true,
                                     appThemeColors = appPreferences.interfacePreferences.appThemeColors,
+                                    // Fork: see FORK_NOTES.md
+                                    skin = appPreferences.interfacePreferences.skin,
                                 ) {
                                     ProvideLocalClock {
                                         MainContent(

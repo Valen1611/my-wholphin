@@ -36,6 +36,11 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.Person
+import com.github.damontecres.wholphin.skins.LocalSkin
+import com.github.damontecres.wholphin.skins.isOriginal
+import com.github.damontecres.wholphin.skins.skinCardBorder
+import com.github.damontecres.wholphin.skins.skinCardScale
+import com.github.damontecres.wholphin.skins.skinRoundShape
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.FontAwesome
 import com.github.damontecres.wholphin.ui.PreviewTvSpec
@@ -104,9 +109,11 @@ fun PersonCard(
             onClick = onClick,
             onLongClick = onLongClick,
             interactionSource = interactionSource,
-            shape = CardDefaults.shape(CircleShape),
+            // Fork: skins, see FORK_NOTES.md
+            shape = CardDefaults.shape(skinRoundShape()),
+            scale = skinCardScale(),
             border =
-                CardDefaults.border(
+                if (!LocalSkin.current.isOriginal) skinCardBorder() else CardDefaults.border(
                     focusedBorder =
                         Border(
                             border =
@@ -160,7 +167,7 @@ fun PersonCard(
                     Modifier
                         .fillMaxWidth()
                         .aspectRatio(AspectRatios.SQUARE)
-                        .clip(CircleShape),
+                        .clip(skinRoundShape()),
             )
         }
         SlidingCardText(focused) {

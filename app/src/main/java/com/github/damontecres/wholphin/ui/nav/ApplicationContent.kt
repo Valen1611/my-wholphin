@@ -23,6 +23,9 @@ import com.github.damontecres.wholphin.services.NavigationManager
 import com.github.damontecres.wholphin.shortcuts.NavigationKeys
 import com.github.damontecres.wholphin.shortcuts.ShortcutGuide
 import com.github.damontecres.wholphin.shortcuts.navigationKeys
+import com.github.damontecres.wholphin.skins.LocalSkin
+import com.github.damontecres.wholphin.skins.SkinBackdrop
+import com.github.damontecres.wholphin.skins.isOriginal
 import com.github.damontecres.wholphin.ui.components.ErrorMessage
 import com.github.damontecres.wholphin.ui.launchIO
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -65,12 +68,18 @@ fun ApplicationContent(
         modifier = modifier.navigationKeys(navigationKeys),
     ) {
         val backdropStyle = preferences.appPreferences.interfacePreferences.backdropStyle
-        Backdrop(
-            drawerIsOpen = drawerState.isOpen,
-            backdropStyle = backdropStyle,
-            enableTopScrim = enableTopScrim,
-            viewModel = viewModel,
-        )
+        // Fork: skins, see FORK_NOTES.md
+        val skin = LocalSkin.current
+        if (!skin.isOriginal) {
+            SkinBackdrop(skin, navigationManager.backStack.lastOrNull() as? Destination, viewModel)
+        } else {
+            Backdrop(
+                drawerIsOpen = drawerState.isOpen,
+                backdropStyle = backdropStyle,
+                enableTopScrim = enableTopScrim,
+                viewModel = viewModel,
+            )
+        }
         val navDrawerListState = rememberLazyListState()
         NavDisplay(
             backStack = navigationManager.backStack,

@@ -17,9 +17,12 @@ import coil3.request.bitmapConfig
 import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.data.model.DiscoverItem
 import com.github.damontecres.wholphin.preferences.AppPreferences
+import com.github.damontecres.wholphin.preferences.AppSkin
 import com.github.damontecres.wholphin.preferences.BackdropStyle
 import com.github.damontecres.wholphin.util.WholphinDispatchers
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,8 +32,6 @@ import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ImageType
 import timber.log.Timber
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Stores state for the backdrop of the app shown on non-full screen pages
@@ -114,7 +115,9 @@ class BackdropService
                     ?.backdropStyle
             val dynamicEnabled =
                 backdropStyle == BackdropStyle.BACKDROP_DYNAMIC_COLOR ||
-                    backdropStyle == BackdropStyle.UNRECOGNIZED
+                    backdropStyle == BackdropStyle.UNRECOGNIZED ||
+                    // Fork: this skin takes its color from the image, see FORK_NOTES.md
+                    preferences.data.firstOrNull()?.interfacePreferences?.skin == AppSkin.SKIN_POSTER
             val colors =
                 if (dynamicEnabled) {
                     extractColorsFromBackdrop(imageUrl)

@@ -79,6 +79,9 @@ import com.github.damontecres.wholphin.services.NavDrawerService
 import com.github.damontecres.wholphin.services.NavigationManager
 import com.github.damontecres.wholphin.services.SetupDestination
 import com.github.damontecres.wholphin.services.SetupNavigationManager
+import com.github.damontecres.wholphin.skins.LocalSkin
+import com.github.damontecres.wholphin.skins.SkinPage
+import com.github.damontecres.wholphin.skins.isOriginal
 import com.github.damontecres.wholphin.ui.FontAwesome
 import com.github.damontecres.wholphin.ui.components.TimeDisplay
 import com.github.damontecres.wholphin.ui.enableMarquee
@@ -91,6 +94,8 @@ import com.github.damontecres.wholphin.ui.theme.LocalTheme
 import com.github.damontecres.wholphin.ui.toServerString
 import com.github.damontecres.wholphin.ui.tryRequestFocus
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -98,8 +103,6 @@ import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.model.api.CollectionType
 import timber.log.Timber
-import java.util.UUID
-import javax.inject.Inject
 
 @HiltViewModel
 class NavDrawerViewModel
@@ -265,9 +268,9 @@ data class ServerNavDrawerItem(
     }
 }
 
-private const val HOME_INDEX = -1
-private const val SEARCH_INDEX = -2
-private const val NOW_PLAYING_INDEX = -3
+const val HOME_INDEX = -1
+const val SEARCH_INDEX = -2
+const val NOW_PLAYING_INDEX = -3
 
 /**
  * Display the left side navigation drawer with [DestinationContent] on the right
@@ -288,6 +291,11 @@ fun NavDrawer(
             key = "${server.id}_${user.id}", // Keyed to the server & user to ensure its reset when switching either
         ),
 ) {
+    // Fork: skins have the menu along the top, see FORK_NOTES.md
+    if (!LocalSkin.current.isOriginal) {
+        SkinPage(destination, preferences, user, server, onClearBackdrop, viewModel, modifier)
+        return
+    }
     LaunchedEffect(Unit) { viewModel.updateSelectedIndex() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current

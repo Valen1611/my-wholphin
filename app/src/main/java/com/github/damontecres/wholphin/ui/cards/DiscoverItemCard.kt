@@ -38,6 +38,9 @@ import com.github.damontecres.wholphin.R
 import com.github.damontecres.wholphin.data.model.DiscoverItem
 import com.github.damontecres.wholphin.data.model.SeerrAvailability
 import com.github.damontecres.wholphin.data.model.SeerrItemType
+import com.github.damontecres.wholphin.skins.skinCardBorder
+import com.github.damontecres.wholphin.skins.skinCardScale
+import com.github.damontecres.wholphin.skins.skinCardShape
 import com.github.damontecres.wholphin.ui.AppColors
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.Cards
@@ -86,6 +89,10 @@ fun DiscoverItemCard(
             onClick = onClick,
             onLongClick = onLongClick,
             interactionSource = interactionSource,
+            // Fork: skins, see FORK_NOTES.md
+            shape = skinCardShape(),
+            scale = skinCardScale(),
+            border = skinCardBorder(),
             colors =
                 CardDefaults.colors(
                     containerColor = Color.Transparent,

@@ -22,6 +22,9 @@ file touched is listed below with the reason.
 | `app/src/main/java/.../wholphin/autoupdate/` | Automatic updates from this fork's releases |
 | `app/src/main/res/values*/strings_autoupdate.xml` | Strings for the automatic updates (prefixed `upd_`) |
 | `app/src/main/java/.../wholphin/libraries/` | Genres row of the movie and show libraries |
+| `app/src/main/java/.../wholphin/skins/` | Skins: the looks of the whole app that can be chosen in the settings |
+| `app/src/main/res/values*/strings_skins.xml` | Strings for the skins (prefixed `skin_`) |
+| `app/src/main/res/font/{anton,league_gothic}.ttf`, `app/src/main/assets/font-licenses/` | Fonts of the skins, and their licenses (OFL) |
 | `release.sh` | Builds, signs and publishes a release |
 | `FORK_NOTES.md` | This file |
 
@@ -83,6 +86,26 @@ In the player: 1 next episodes (only in shows), 2/3 previous/next chapter, 4 sub
 |---|---|
 | `ui/playback/overlay/PlaybackControls.kt` | Without the skip back/forward buttons. Subtitles button only if there are any, audio button only if there is more than one track (`LocalTrackButtons`, set in `PlaybackPage.kt`) |
 | `ui/playback/PlaybackKeyHandler.kt`, `ui/playback/PlaybackPage.kt` | OK pauses and shows the controls (`showControlsOnPause`), or resumes if paused with the controls hidden. The "one click pause" setting now only matters for music |
+
+### Skins
+
+"Skin" in the settings: the original look, Marquesina (`SKIN_MARQUEE`) or Afiche (`SKIN_POSTER`). With the original one every
+hook gives upstream's own values. They have their own colors, so "Application Theme" does nothing with them. They have to be
+quick on a TV with 1 GB of memory: flat colors and plain shapes, no blurs, layers or endless animations. Pages without a design
+(people, albums, collections…) keep upstream's layout with the skin's colors, see `keepsLayout` in `Skins.kt`.
+
+| File | Why |
+|---|---|
+| `proto/WholphinDataStore.proto`, `preferences/AppPreference.kt` | `InterfacePreferences.skin` (field 1002) and its setting |
+| `MainActivity.kt`, `ui/theme/Theme.kt` | The skin's colors and fonts |
+| `ui/nav/ApplicationContent.kt`, `ui/nav/NavDrawer.kt` | `SkinBackdrop` and `SkinPage` (menu along the top) in place of the backdrop and the side menu |
+| `services/BackdropService.kt` | The colors of the backdrop are always read with Afiche, which paints the page with them |
+| `ui/main/HomePage.kt` | `SkinHeader` in place of the header, and the poster beside the rows |
+| `ui/detail/movie/`, `ui/detail/episode/` (`*Details.kt`, `*DetailsHeader.kt`), `ui/detail/series/SeriesDetails.kt` | `SkinDetailsHeader` in place of the header, and the poster beside the page |
+| `ui/detail/series/SeriesOverviewContent.kt` | The same with `SkinEpisodeHeader` |
+| `ui/components/CollectionFolderView.kt`, `ui/components/CollectionFolderGrid.kt` | `SkinLibrarySide` beside the posters, with fewer columns and without names below |
+| `ui/components/Button.kt`, `ui/components/TabRow.kt` | Shape and color of the buttons, font of the tabs |
+| `ui/cards/` (`BannerCard`, `ChapterCard`, `DiscoverItemCard`, `GenreCard`, `GridCard`, `PersonCard`, `SeasonCard`, `ViewMoreCard`) | Frame of the cards |
 
 ### Smaller images
 

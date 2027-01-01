@@ -53,6 +53,11 @@ import com.github.damontecres.wholphin.data.model.HomeRowConfig
 import com.github.damontecres.wholphin.data.model.HomeRowViewOptions
 import com.github.damontecres.wholphin.data.model.QuickDetailsData
 import com.github.damontecres.wholphin.preferences.UserPreferences
+import com.github.damontecres.wholphin.skins.LocalPageSkin
+import com.github.damontecres.wholphin.skins.SkinHeader
+import com.github.damontecres.wholphin.skins.SkinSide
+import com.github.damontecres.wholphin.skins.isOriginal
+import com.github.damontecres.wholphin.skins.skinSidePadding
 import com.github.damontecres.wholphin.ui.Cards
 import com.github.damontecres.wholphin.ui.cards.BannerCard
 import com.github.damontecres.wholphin.ui.cards.BannerCardWithTitle
@@ -268,11 +273,17 @@ fun HomePageContent(
     takeFocus: Boolean = true,
     showEmptyRows: Boolean = false,
     headerComposable: @Composable (focusedItem: BaseItem?) -> Unit = { focusedItem ->
-        HomePageHeader(
-            item = focusedItem,
-            showLogo = showLogo,
-            modifier = HeaderUtils.modifier,
-        )
+        // Fork: skins, see FORK_NOTES.md
+        val skin = LocalPageSkin.current
+        if (!skin.isOriginal) {
+            SkinHeader(focusedItem, skin)
+        } else {
+            HomePageHeader(
+                item = focusedItem,
+                showLogo = showLogo,
+                modifier = HeaderUtils.modifier,
+            )
+        }
     },
     onClickViewMore: (RowColumn, HomeRowLoadingState.Success) -> Unit = { _, _ -> },
 ) {
@@ -315,9 +326,12 @@ fun HomePageContent(
         focusedItem?.let { onUpdateBackdrop.invoke(it) }
     }
     Box(modifier = modifier) {
+        // Fork: skins, see FORK_NOTES.md
+        SkinSide(focusedItem)
         Column(
             modifier =
                 Modifier
+                    .skinSidePadding()
                     .focusProperties {
                         onEnter = {
                             rowFocusRequesters.getOrNull(currentPosition.row)?.tryRequestFocus()
